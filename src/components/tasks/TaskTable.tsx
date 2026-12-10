@@ -1,5 +1,5 @@
 import { ArrowDown, Check, Sparkles, Star, Trash2 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import type { Task } from '../../types'
@@ -97,6 +97,23 @@ export function TaskTable({
   const setStarred = useApp((s) => s.setStarred)
   const allStarred = selectedHere.length > 0 && tasks.filter((t) => selection.ids.has(t.id)).every((t) => t.starred)
 
+  // Once the header is pinned, its rounded top corners would let rows show through, so it squares off.
+  const tableRef = useRef<HTMLDivElement>(null)
+  const headRef = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    const scroller = tableRef.current?.closest('main')
+    if (!scroller) return
+    const check = () => {
+      const table = tableRef.current?.getBoundingClientRect()
+      const head = headRef.current?.getBoundingClientRect()
+      if (table && head) setStuck(head.top - table.top > 1)
+    }
+    check()
+    scroller.addEventListener('scroll', check, { passive: true })
+    return () => scroller.removeEventListener('scroll', check)
+  }, [])
+
   return (
     <section className="mt-8">
       <div className="mb-3 flex items-center gap-2 px-1">
@@ -105,7 +122,15 @@ export function TaskTable({
         {subtitle && <span className="text-[13px] text-ink-500">{subtitle}</span>}
       </div>
 
-      <div className="rounded-lg border border-line" role="table" aria-label={title}>
+      <div ref={tableRef} className="@container rounded-lg border border-line" role="table" aria-label={title}>
+        {/* Bulk bar and column header stay pinned below the pinned filter bar while the rows scroll. */}
+        <div
+          ref={headRef}
+          className={cn(
+            'sticky top-[calc(53px+var(--filters-h,0px))] z-20 bg-white lg:top-[var(--filters-h,0px)]',
+            stuck ? '-mx-px border-x border-line' : 'rounded-t-lg',
+          )}
+        >
         {selectedHere.length > 0 && (
           <BulkActionBar
             count={selectedHere.length}
@@ -120,18 +145,19 @@ export function TaskTable({
         )}
         <div
           role="row"
-          className={cn(ROW_GRID, 'border-b border-line bg-surface py-2 pr-3 text-[11px] font-semibold tracking-wide text-ink-500 uppercase', selectedHere.length === 0 && 'rounded-t-lg')}
+          className={cn(ROW_GRID, 'border-b border-line bg-surface py-2 pr-3 text-[11px] font-semibold tracking-wide text-ink-500 uppercase', selectedHere.length === 0 && !stuck && 'rounded-t-lg')}
         >
           <div className="flex justify-center">
             <Checkbox checked={all} indeterminate={some} onChange={(on) => selection.setAll(ids, on)} label="Select all" />
           </div>
           <span />
           <span>Task</span>
-          <span className="hidden items-center gap-1 xl:flex">
+          <span className="hidden items-center gap-1 @min-[680px]:flex">
             {deadlineLabel} {sortedByDeadline && <ArrowDown className="size-3" />}
           </span>
-          <span className="hidden xl:block">From</span>
-          <span className="hidden xl:block" />
+          <span className="hidden @min-[680px]:block">From</span>
+          <span className="hidden @min-[680px]:block" />
+        </div>
         </div>
         {tasks.length === 0 ? (
           <div className="px-6 py-14 text-center">{empty}</div>

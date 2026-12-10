@@ -1,5 +1,5 @@
 import { useArrowKeys } from '../lib/useArrowKeys'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { TaskDetailDrawerContent } from '../components/detail/TaskDetail'
 import { AddTaskModal } from '../components/tasks/AddTaskModal'
@@ -51,6 +51,16 @@ export function TasksPage() {
   const openId = params.get('task')
   const [modal, setModal] = useState<'add' | 'settings' | null>(null)
   const filters = useTaskFilters()
+  // The filter bar is pinned and can wrap onto more lines, so its height is published as
+  // --filters-h for the list header to stick just below it.
+  const pageRef = useRef<HTMLDivElement>(null)
+  const observer = useRef<ResizeObserver | null>(null)
+  const filtersRef = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect()
+    if (!el) return
+    observer.current = new ResizeObserver(() => pageRef.current?.style.setProperty('--filters-h', `${el.offsetHeight}px`))
+    observer.current.observe(el)
+  }, [])
   const selection = useSelection()
 
   const open = openTasks(tasks)
@@ -134,7 +144,7 @@ export function TasksPage() {
   )
 
   return (
-    <div className="px-4 py-5 sm:px-6 lg:px-10 lg:py-7">
+    <div ref={pageRef} className="px-4 py-5 sm:px-6 lg:px-10 lg:py-7">
       <TaskPageHeader onAddTask={() => setModal('add')} onOpenSettings={() => setModal('settings')} />
       <TaskTabs
         tab={tab}
@@ -144,7 +154,11 @@ export function TasksPage() {
           setParam('tab', t === 'completed' ? 'completed' : null)
         }}
       />
-      <div className="mt-4">
+      {/* Pinned under the phone top bar, at the top from 1024px; bleeds into the page padding so rows don't show at its sides. */}
+      <div
+        ref={filtersRef}
+        className="sticky top-[53px] z-[25] -mx-4 mt-1 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10"
+      >
         <FilterBar api={filters} sources={allSources} />
       </div>
 

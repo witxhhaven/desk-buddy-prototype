@@ -13,11 +13,12 @@ import { Tooltip } from '../ui/Tooltip'
 import { AgentButton } from './AgentButton'
 
 /**
- * From 1280px: one line per task with Deadline, From and actions columns.
+ * One line per task with Deadline, From and actions columns once the table itself is 680px wide
+ * (a container query, so it tracks the space beside the sidebar, not the window).
  * Narrower: deadline, requester and actions drop to a second line under the title.
  */
 export const ROW_GRID =
-  'grid grid-cols-[40px_28px_minmax(0,1fr)] items-center gap-x-2 xl:grid-cols-[40px_28px_minmax(0,1fr)_110px_56px_236px]'
+  'grid grid-cols-[40px_28px_minmax(0,1fr)] items-center gap-x-2 @min-[680px]:grid-cols-[40px_28px_minmax(0,1fr)_110px_56px_236px]'
 
 export function DeadlineCell({ task }: { task: Task }) {
   if (task.status === 'completed' && task.completedAt) {
@@ -125,10 +126,10 @@ export function TaskRow({
       </div>
 
       <div className="min-w-0">
-        <div className="flex items-baseline gap-2 xl:items-center">
+        <div className="flex items-baseline gap-2 @min-[680px]:items-center">
           {task.isNew && task.fromScan && !completed && <span className="text-xs font-semibold text-brand-600">NEW</span>}
           {/* Titles wrap on the stacked layout and truncate on the one-line layout. */}
-          <span className={cn('text-sm font-medium xl:truncate', completed ? 'text-ink-500' : 'text-ink-900')}>
+          <span className={cn('text-sm font-medium @min-[680px]:truncate', completed ? 'text-ink-500' : 'text-ink-900')}>
             {task.title}
           </span>
         </div>
@@ -136,13 +137,13 @@ export function TaskRow({
       </div>
 
       {/* A second line under the title on narrow screens; its own columns from 1280px (display: contents). */}
-      <div className="col-start-3 mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 xl:contents">
+      <div className="col-start-3 mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 @min-[680px]:contents">
       <DeadlineCell task={task} />
       <div>
         <RequesterAvatar task={task} />
       </div>
 
-      <div className="ml-auto flex items-center justify-end gap-2 xl:ml-0" onClick={(e) => e.stopPropagation()}>
+      <div className="ml-auto flex items-center justify-end gap-2 @min-[680px]:ml-0" onClick={(e) => e.stopPropagation()}>
         {completed ? (
           <Button size="sm" onClick={() => reopen(task.id)} icon={<RotateCcw className="size-3.5" />}>
             Reopen
