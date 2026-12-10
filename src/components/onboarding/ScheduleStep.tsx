@@ -1,3 +1,4 @@
+import { useArrowKeys } from '../../lib/useArrowKeys'
 import { useState } from 'react'
 import { type ScanScheduleId } from '../../data/sources'
 import { useApp } from '../../store/appStore'
@@ -11,6 +12,11 @@ export function ScheduleStep({ onBack, onNext }: { onBack: () => void; onNext: (
   const setSchedule = useApp((s) => s.setSchedule)
   const [value, setValue] = useState<ScanScheduleId>(saved)
 
+  const next = () => {
+    setSchedule(value)
+    onNext()
+  }
+  useArrowKeys({ onLeft: onBack, onRight: next })
   return (
     <OnboardingCard
       step={2}
@@ -25,10 +31,7 @@ export function ScheduleStep({ onBack, onNext }: { onBack: () => void; onNext: (
           <Button
             variant="primary"
             size="md"
-            onClick={() => {
-              setSchedule(value)
-              onNext()
-            }}
+            onClick={next}
           >
             Continue
           </Button>

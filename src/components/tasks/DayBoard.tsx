@@ -1,6 +1,7 @@
 import { CalendarX2, Check, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ExternalLink, MoreVertical, Star, Trash2 } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
-import { formatDay, isoDay } from '../../lib/time'
+import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
+import { deadlineTone, formatDay, isoDay } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import { toast } from '../../store/toastStore'
@@ -69,13 +70,13 @@ function DayCard({
           <Checkbox checked={selected} onChange={onSelect} label={`Select ${task.title}`} />
         </div>
         <div className="min-w-0 flex-1">
-          {((task.isNew && task.fromScan) || overdue) && (
-            <div className="mb-0.5 flex items-center gap-1.5 text-[11px] font-semibold">
-              {task.isNew && task.fromScan && <span className="text-brand-600">NEW</span>}
-              {overdue && task.deadline && <span className="text-red-600">Overdue · {formatDay(task.deadline)}</span>}
+          {task.isNew && task.fromScan && <div className="mb-0.5 text-[11px] font-semibold text-brand-600">NEW</div>}
+          <div className="line-clamp-2 text-[13px] leading-snug font-medium text-ink-900">{task.title}</div>
+          {task.deadline && (
+            <div className={cn('mt-0.5 text-[11px]', DEADLINE_TONE_CLASS[deadlineTone(task.deadline)])}>
+              {overdue || deadlineTone(task.deadline) === 'overdue' ? 'Overdue' : 'Due'} · {formatDay(task.deadline)}
             </div>
           )}
-          <div className="line-clamp-2 text-[13px] leading-snug font-medium text-ink-900">{task.title}</div>
         </div>
         <button
           type="button"

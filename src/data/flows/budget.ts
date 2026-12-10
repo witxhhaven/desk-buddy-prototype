@@ -1,4 +1,6 @@
 import type { AgentFlow, Artifact } from '../../types'
+import { isoWork } from '../../lib/time'
+import { byWhen, DUE, FILE, formatDay, NEXT_FY } from '../dates'
 
 const rows = [
   { label: 'Cloud hosting', value: 380, note: '+12% for the new grant scheme load' },
@@ -10,9 +12,9 @@ const rows = [
 
 const artifact: Artifact = {
   kind: 'spreadsheet',
-  fileName: 'SupportGo_FY26_budget_v2.xlsx',
+  fileName: FILE.budgetV2,
   openLabel: 'Open in Excel',
-  columns: ['Budget line', 'FY26 ($k)', 'Note'],
+  columns: ['Budget line', `${NEXT_FY} ($k)`, 'Note'],
   rows,
   totalLabel: 'Total',
 }
@@ -25,12 +27,12 @@ const revised: Artifact = {
 }
 
 const body = (total: string, line: string) =>
-  `Hi Marcus,\n\nAttached are the FY26 budget estimates for SupportGo (total $${total}k). ${line}\n\nHappy to walk the committee through it on Tue.\n\nThanks,\nAlvin`
+  `Hi Marcus,\n\nAttached are the ${NEXT_FY} budget estimates for SupportGo (total $${total}k). ${line}\n\nHappy to walk the committee through it on ${byWhen(DUE.T038)}.\n\nThanks,\nAlvin`
 
 export const budgetFlow: AgentFlow = {
   suggestion: 'updating the SupportGo budget sheet and drafting your reply to Marcus',
   prompt:
-    'Help me complete my task T038 "Send FY26 app budget estimates to Finance", due Tue 2 Dec.\n\nMarcus from Finance emailed on Thu 27 Nov asking for the SupportGo FY26 budget estimates, and followed up on Teams to include the new vendor contract. Update SupportGo_FY26_budget_v1.xlsx, then draft a reply to Marcus with the file attached.\n\nDon\'t send anything until I\'ve reviewed it.',
+    `Help me complete my task T038 "Send ${NEXT_FY} app budget estimates to Finance", due ${formatDay(DUE.T038)}.\n\nMarcus from Finance emailed on ${formatDay(isoWork(-3))} asking for the SupportGo ${NEXT_FY} budget estimates, and followed up on Teams to include the new vendor contract. Update ${FILE.budgetV1}, then draft a reply to Marcus with the file attached.\n\nDon't send anything until I've reviewed it.`,
   ack: "On it. I already have a first draft from this morning's scan, so I'll check it against the latest contracts and show you before anything goes to Marcus.",
   steps: [
     {
@@ -54,7 +56,7 @@ export const budgetFlow: AgentFlow = {
   reviewRowLabel: 'Review the budget sheet',
   replyRowLabel: 'Review reply to Marcus',
   artifactIntro:
-    "I've updated the SupportGo FY26 budget. Please check the vendor development line before I draft the reply to Marcus.",
+    `I've updated the SupportGo ${NEXT_FY} budget. Please check the vendor development line before I draft the reply to Marcus.`,
   artifact,
   artifactSummary: {
     before: 'Updated 5 budget lines, total $2,100k. ',
@@ -73,17 +75,17 @@ export const budgetFlow: AgentFlow = {
     reply: {
       channel: 'Outlook',
       to: 'Marcus',
-      subject: 'Re: SupportGo FY26 budget estimates',
+      subject: `Re: SupportGo ${NEXT_FY} budget estimates`,
       body: body('2,040', 'The vendor team is pro-rated, with the new contract rate from 1 Apr.'),
-      attachment: 'SupportGo_FY26_budget_v2.xlsx',
+      attachment: FILE.budgetV2,
     },
   },
   replyIntro: "Here's the reply to Marcus with the sheet attached. I won't send it until you approve.",
   reply: {
     channel: 'Outlook',
     to: 'Marcus',
-    subject: 'Re: SupportGo FY26 budget estimates',
+    subject: `Re: SupportGo ${NEXT_FY} budget estimates`,
     body: body('2,100', 'The vendor team is included at the new contract rate, as you asked on Teams.'),
-    attachment: 'SupportGo_FY26_budget_v2.xlsx',
+    attachment: FILE.budgetV2,
   },
 }

@@ -45,6 +45,7 @@ export function DetailsCard({ task }: { task: Task }) {
                 value={task.deadline}
                 label={task.deadline ? formatDay(task.deadline) : 'No date'}
                 onChange={(deadline) => updateTask(task.id, { deadline })}
+                colored={task.status !== 'completed'}
               />
             </Field>
             <Field label="Requested by">

@@ -1,5 +1,7 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
+import { deadlineTone } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { Calendar } from '../ui/Calendar'
 import { MenuItem, Popover } from '../ui/Popover'
@@ -118,11 +120,27 @@ export function InlineSelect<T extends string>({
 }
 
 /** Deadline shown as "Mon 1 Dec ⌄"; opens a native date input. */
-export function InlineDate({ value, label, onChange }: { value: string | null; label: string; onChange: (v: string | null) => void }) {
+export function InlineDate({
+  value,
+  label,
+  onChange,
+  colored,
+}: {
+  value: string | null
+  label: string
+  onChange: (v: string | null) => void
+  /** Colour the date red when overdue, yellow when due within 3 days. */
+  colored?: boolean
+}) {
+  const tone = colored && value ? deadlineTone(value) : null
   return (
     <Popover
       trigger={(_, toggle) => (
-        <button type="button" onClick={toggle} className="-mx-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm text-ink-900 hover:bg-surface">
+        <button
+          type="button"
+          onClick={toggle}
+          className={cn('-mx-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm text-ink-900 hover:bg-surface', tone && DEADLINE_TONE_CLASS[tone])}
+        >
           {label}
           <ChevronDown className="size-3.5 text-ink-500" />
         </button>

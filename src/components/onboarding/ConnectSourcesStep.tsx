@@ -1,3 +1,4 @@
+import { useArrowKeys } from '../../lib/useArrowKeys'
 import { useApp } from '../../store/appStore'
 import { Button } from '../ui/Button'
 import { OnboardingCard } from './OnboardingCard'
@@ -9,6 +10,7 @@ export function ConnectSourcesStep({ onBack, onNext }: { onBack: () => void; onN
   const connectSource = useApp((s) => s.connectSource)
   const anyConnected = sources.some((s) => s.status === 'connected')
 
+  useArrowKeys({ onLeft: onBack, onRight: anyConnected ? onNext : undefined })
   return (
     <OnboardingCard
       step={1}

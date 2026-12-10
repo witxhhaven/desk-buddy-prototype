@@ -1,9 +1,11 @@
+import { useArrowKeys } from '../../lib/useArrowKeys'
 import { ListChecks, PenLine, RefreshCw, ShieldCheck } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { FeatureRow, InfoCallout, OnboardingCard } from './OnboardingCard'
 
 /** UT-01 · Welcome */
 export function WelcomeStep({ onNext }: { onNext: () => void }) {
+  useArrowKeys({ onRight: onNext })
   return (
     <OnboardingCard
       step={0}

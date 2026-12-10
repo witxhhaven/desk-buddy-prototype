@@ -1,3 +1,4 @@
+import { useArrowKeys } from '../../lib/useArrowKeys'
 import { useState } from 'react'
 import { useApp } from '../../store/appStore'
 import { Button } from '../ui/Button'
@@ -10,6 +11,8 @@ export function InstructionsStep({ onBack }: { onBack: () => void }) {
   const startFetch = useApp((s) => s.startFetch)
   const [value, setValue] = useState(saved)
 
+  const start = () => startFetch(value.trim() || null)
+  useArrowKeys({ onLeft: onBack, onRight: start })
   return (
     <OnboardingCard
       step={3}
@@ -21,13 +24,13 @@ export function InstructionsStep({ onBack }: { onBack: () => void }) {
           <Button variant="ghost" size="md" onClick={onBack}>
             Back
           </Button>
-          <Button variant="primary" size="md" onClick={() => startFetch(value.trim() || null)}>
+          <Button variant="primary" size="md" onClick={start}>
             Save and start scan
           </Button>
         </>
       }
     >
-      <InstructionsEditor value={value} onChange={setValue} autoFocus />
+      <InstructionsEditor value={value} onChange={setValue} />
     </OnboardingCard>
   )
 }

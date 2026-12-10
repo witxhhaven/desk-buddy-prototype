@@ -1,9 +1,10 @@
 import type { AgentFlow, Artifact } from '../../types'
+import { dayMonth, DUE, EVENT, formatDay } from '../dates'
 
 /** T033: Daniel's action from the steering meeting. Desk lists the top risks for the January launch (no total row). */
 const rows = [
-  { label: 'Residents get logged out mid-application', value: 16, note: 'New · Alvin · fix ships 8 Dec', flagged: true },
-  { label: 'App slows down when the grant opens', value: 15, note: 'Engineering · load test by 19 Dec' },
+  { label: 'Residents get logged out mid-application', value: 16, note: `New · Alvin · fix ships ${dayMonth(EVENT.fix311)}`, flagged: true },
+  { label: 'App slows down when the grant opens', value: 15, note: `Engineering · load test by ${dayMonth(EVENT.loadTest)}` },
   { label: 'Payments fail during the gateway switch', value: 12, note: 'Payments squad · run old and new side by side for 2 weeks' },
   { label: 'Vendor developers leave mid-project', value: 9, note: 'Vendor manager · handover notes every sprint' },
   { label: 'Some residents can’t use the app with a screen reader', value: 8, note: 'Design · 6 of 14 issues fixed' },
@@ -19,16 +20,16 @@ const artifact: Artifact = {
 
 const revised: Artifact = {
   ...artifact,
-  rows: rows.map((r) => (r.flagged ? { label: r.label, value: 20, note: 'New · top risk · fix ships 8 Dec' } : r)),
+  rows: rows.map((r) => (r.flagged ? { label: r.label, value: 20, note: `New · top risk · fix ships ${dayMonth(EVENT.fix311)}` } : r)),
 }
 
 const body = (extra: string) =>
-  `Hi Daniel,\n\nAttached are the top 5 risks for the January grant launch, with how serious each is and what we're doing about it. I've added the login issue from the 3.1 release${extra}.\n\nThe other one to watch is the app slowing down when the grant opens. We're load testing by 19 Dec.\n\nThanks,\nAlvin`
+  `Hi Daniel,\n\nAttached are the top 5 risks for the January grant launch, with how serious each is and what we're doing about it. I've added the login issue from the 3.1 release${extra}.\n\nThe other one to watch is the app slowing down when the grant opens. We're load testing by ${dayMonth(EVENT.loadTest)}.\n\nThanks,\nAlvin`
 
 export const riskRegisterFlow: AgentFlow = {
   suggestion: 'listing the launch risks and drafting your note to Daniel',
   prompt:
-    'Help me complete my task T033 "List top risks for the January grant launch", due Thu 4 Dec.\n\nFrom the steering meeting notes: list what could go wrong when the new grant opens in SupportGo in January, how serious each risk is and what we\'re doing about it. Include the login issue from the 3.1 release. Then draft a short note to Daniel with the list attached.\n\nDon\'t send anything until I\'ve reviewed it.',
+    `Help me complete my task T033 "List top risks for the January grant launch", due ${formatDay(DUE.T033)}.\n\nFrom the steering meeting notes: list what could go wrong when the new grant opens in SupportGo in January, how serious each risk is and what we're doing about it. Include the login issue from the 3.1 release. Then draft a short note to Daniel with the list attached.\n\nDon't send anything until I've reviewed it.`,
   ack: "On it. I'll list the risks first and check how serious the login issue is with you before anything goes to Daniel.",
   steps: [
     {
@@ -66,7 +67,7 @@ export const riskRegisterFlow: AgentFlow = {
       channel: 'Outlook',
       to: 'Daniel',
       subject: 'Top risks for the January launch',
-      body: body(' as the top risk until the fix ships on 8 Dec'),
+      body: body(` as the top risk until the fix ships on ${dayMonth(EVENT.fix311)}`),
       attachment: 'SupportGo_January_launch_risks.xlsx',
     },
   },

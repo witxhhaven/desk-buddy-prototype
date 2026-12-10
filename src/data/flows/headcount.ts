@@ -1,4 +1,6 @@
 import type { AgentFlow, Artifact } from '../../types'
+import { isoWork } from '../../lib/time'
+import { dayMonth, DUE, formatDay } from '../dates'
 
 /** Hero flow, simplified to the Figma "For UT" screens UT-06 → UT-07 → UT-12 → UT-12a: one review, of the reply. */
 const rows = [
@@ -32,7 +34,7 @@ const replyBody = (total: number, extra: string) =>
 export const headcountFlow: AgentFlow = {
   suggestion: 'the Q4 headcount for your product team and draft your reply',
   prompt:
-    'Help me complete my task T042 "Send Q4 product team headcount to HR", due Mon 1 Dec.\n\nJia Hui from HR emailed on Fri 28 Nov asking for the SupportGo team\'s Q4 headcount by squad (no grade split). Fill in her attached Q4_manpower_template.xlsx using our HR records and the vendor roster, then draft a reply to Jia Hui with the completed file attached.\n\nDon\'t send anything until I\'ve reviewed it.',
+    `Help me complete my task T042 "Send Q4 product team headcount to HR", due ${formatDay(DUE.T042)}.\n\nJia Hui from HR emailed on ${formatDay(isoWork(-1))} asking for the SupportGo team's Q4 headcount by squad (no grade split). Fill in her attached Q4_manpower_template.xlsx using our HR records and the vendor roster, then draft a reply to Jia Hui with the completed file attached.\n\nDon't send anything until I've reviewed it.`,
   ack: "On it. I'll work through this in three steps and check with you before anything is sent to Jia Hui.",
   steps: [
     {
@@ -59,13 +61,13 @@ export const headcountFlow: AgentFlow = {
     "I've filled the Q4 headcount for the SupportGo team from HR records. Please check the numbers before I draft the reply to Jia Hui.",
   artifact,
   artifactSummary: {
-    before: 'Filled headcount for 6 squads, total 43, using HR records as of 28 Nov. ',
+    before: `Filled headcount for 6 squads, total 43, using HR records as of ${dayMonth(isoWork(-1))}. `,
     highlight: '2 vendor testers in QA were excluded',
     after: ', so please check before Desk drafts the reply to Jia Hui.',
   },
   questions: [
     'QA: 2 vendor testers were excluded because the template asks for permanent staff. Should I include them?',
-    'The figures use HR records as of 28 Nov, not end of quarter. Is that okay for Jia Hui?',
+    `The figures use HR records as of ${dayMonth(isoWork(-1))}, not end of quarter. Is that okay for Jia Hui?`,
   ],
   approveLabel: 'Approve report',
   revision: {

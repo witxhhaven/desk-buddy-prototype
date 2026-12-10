@@ -16,8 +16,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary: 'bg-white text-ink-900 border border-line hover:bg-surface hover:border-ink-300',
   ghost: 'text-ink-700 hover:bg-surface',
   agent: 'bg-white text-brand-600 border border-brand-200 hover:bg-brand-50 hover:border-brand-300',
-  'agent-busy': 'bg-brand-100 text-brand-700 border border-brand-100 hover:bg-brand-200',
-  review: 'bg-amber-100 text-amber-800 border border-amber-100 hover:bg-amber-200',
+  'agent-busy': 'bg-brand-50 text-brand-700 border border-brand-50 hover:bg-brand-100',
+  review: 'bg-amber-50 text-amber-800 border border-amber-50 hover:bg-amber-100',
   success: 'bg-green-600 text-white hover:bg-green-700',
   link: 'text-brand-600 hover:text-brand-700 hover:underline px-0',
 }

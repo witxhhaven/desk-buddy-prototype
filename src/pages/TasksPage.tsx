@@ -1,5 +1,6 @@
+import { useArrowKeys } from '../lib/useArrowKeys'
 import { useMemo, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router'
+import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { TaskDetailDrawerContent } from '../components/detail/TaskDetail'
 import { AddTaskModal } from '../components/tasks/AddTaskModal'
 import { FilterBar } from '../components/tasks/FilterBar'
@@ -42,6 +43,8 @@ export function TasksPage() {
   const reopen = useApp((s) => s.reopen)
   const view = useApp((s) => s.taskView)
   const setStarred = useApp((s) => s.setStarred)
+  const replayFetch = useApp((s) => s.replayFetch)
+  const navigate = useNavigate()
 
   const [params, setParams] = useSearchParams()
   const tab: TaskTab = params.get('tab') === 'completed' ? 'completed' : 'mine'
@@ -55,6 +58,17 @@ export function TasksPage() {
   const list = filters.apply(tab === 'mine' ? open : done)
   const allSources = useMemo(() => [...new Set(visibleTasks(tasks).map((t) => t.source))] as SourceId[], [tasks])
   const drawerTask = openId ? tasks.find((t) => t.id === openId && !t.deletedAt) : undefined
+
+  // Prototype walkthrough: ← steps back to the scanning page, which runs again and returns here.
+  useArrowKeys(
+    {
+      onLeft: () => {
+        replayFetch()
+        navigate('/onboarding')
+      },
+    },
+    onboarded && !openId && !modal,
+  )
 
   if (!onboarded) return <Navigate to="/onboarding" replace />
 

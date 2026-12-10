@@ -1,4 +1,5 @@
 import type { AgentFlow, Artifact } from '../../types'
+import { DUE, formatDay } from '../dates'
 
 /** T035: Daniel wants the Q1–Q2 SupportGo roadmap updated for the steering committee. */
 const rows = [
@@ -29,7 +30,7 @@ const body = (extra: string) =>
 export const roadmapFlow: AgentFlow = {
   suggestion: 'updating the roadmap and drafting your note to Daniel',
   prompt:
-    'Help me complete my task T035 "Update Q1–Q2 roadmap for the steering committee", due Tue 2 Dec.\n\nDaniel emailed asking for the SupportGo roadmap to be updated for next week\'s steering committee. Use the backlog, squad capacity and the PRD for Save and continue later to update the roadmap sheet, then draft a note to Daniel with it attached.\n\nDon\'t send anything until I\'ve reviewed it.',
+    `Help me complete my task T035 "Update Q1–Q2 roadmap for the steering committee", due ${formatDay(DUE.T035)}.\n\nDaniel emailed asking for the SupportGo roadmap to be updated for next week's steering committee. Use the backlog, squad capacity and the PRD for Save and continue later to update the roadmap sheet, then draft a note to Daniel with it attached.\n\nDon't send anything until I've reviewed it.`,
   ack: "On it. I'll update the roadmap first and check the timing with you before anything goes to Daniel.",
   steps: [
     {

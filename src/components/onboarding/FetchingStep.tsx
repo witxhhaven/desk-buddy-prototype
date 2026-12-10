@@ -2,6 +2,7 @@ import { Info } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { TIMING, useApp } from '../../store/appStore'
 import { now } from '../../lib/time'
+import { useArrowKeys } from '../../lib/useArrowKeys'
 import type { Source } from '../../types'
 import { ProgressBar } from '../ui/Spinner'
 import { InfoCallout, OnboardingCard } from './OnboardingCard'
@@ -23,7 +24,12 @@ function joinNames(names: string[]) {
 export function FetchingStep({ onSkip }: { onSkip: () => void }) {
   const sources = useApp((s) => s.sources).filter((x) => x.status === 'connected')
   const startedAt = useApp((s) => s.onboarding.fetchStartedAt)
+  const pausedAt = useApp((s) => s.onboarding.pausedAt ?? null)
   const speed = useApp((s) => s.speed)
+  const togglePause = useApp((s) => s.toggleFetchPause)
+  const finishFetch = useApp((s) => s.finishFetch)
+  const cancelFetch = useApp((s) => s.cancelFetch)
+  useArrowKeys({ onLeft: cancelFetch, onRight: finishFetch })
   const [, force] = useState(0)
 
   useEffect(() => {
@@ -31,7 +37,7 @@ export function FetchingStep({ onSkip }: { onSkip: () => void }) {
     return () => window.clearInterval(id)
   }, [])
 
-  const progress = Math.min(1, ((now() - startedAt) * speed) / TIMING.fetch)
+  const progress = Math.min(1, (((pausedAt ?? now()) - startedAt) * speed) / TIMING.fetch)
 
   // Each source gets an equal slice of the bar; the last 15% is dedup.
   const readShare = 0.85 / Math.max(1, sources.length)
@@ -62,10 +68,19 @@ export function FetchingStep({ onSkip }: { onSkip: () => void }) {
       }
       description={`Desk Buddy is scanning the last 7 days of ${joinNames(sources.map((s) => s.shortName))} for asks and deadlines.`}
     >
-      <ProgressBar value={progress} />
-      <div className="mt-3 text-[13px] font-medium text-ink-900" aria-live="polite">
-        {label} {found} ask{found === 1 ? '' : 's'} found so far
-      </div>
+      {/* Prototype control: clicking the bar or the line under it pauses / resumes the scan. */}
+      <button
+        type="button"
+        onClick={togglePause}
+        aria-pressed={Boolean(pausedAt)}
+        className="block w-full cursor-default rounded-md pt-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+      >
+        <span className="sr-only">{pausedAt ? 'Resume scan' : 'Pause scan'}</span>
+        <ProgressBar value={progress} />
+        <span className="mt-3 block text-[13px] font-medium text-ink-900" aria-live="polite">
+          {label} {found} ask{found === 1 ? '' : 's'} found so far
+        </span>
+      </button>
       <InfoCallout icon={<Info className="size-4" />} className="mt-8 border-none">
         <strong className="font-semibold text-ink-900">You don't need to wait here.</strong> Feel free to leave this page.
         Desk Buddy keeps fetching in the background and will let you know when your tasks are ready.

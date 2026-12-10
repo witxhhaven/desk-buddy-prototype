@@ -1,19 +1,15 @@
 /**
- * The wireframes are set in the week of Mon 1 Dec 2025. The prototype keeps the
- * real time of day but pins the calendar date to that Monday, so mock deadlines
- * such as "Tue 2 Dec" always read as tomorrow.
+ * Dates are live: "today" is the real date and the mock data is laid out around it
+ * (see src/data/dates.ts), so deadlines and requested dates always read naturally.
  */
-export const DEMO_DATE = new Date(2025, 11, 1) // Mon 1 Dec 2025
-
-const realMidnight = new Date()
-realMidnight.setHours(0, 0, 0, 0)
-const OFFSET = DEMO_DATE.getTime() - realMidnight.getTime()
+export const DEMO_DATE = new Date()
+DEMO_DATE.setHours(0, 0, 0, 0)
 
 export function now(): number {
-  return Date.now() + OFFSET
+  return Date.now()
 }
 
-/** Timestamp on the demo calendar: dayOffset 0 = Mon 1 Dec. */
+/** Timestamp dayOffset calendar days from today. */
 export function at(dayOffset: number, hours: number, minutes = 0): number {
   const d = new Date(DEMO_DATE)
   d.setDate(d.getDate() + dayOffset)
@@ -21,11 +17,52 @@ export function at(dayOffset: number, hours: number, minutes = 0): number {
   return d.getTime()
 }
 
-/** yyyy-mm-dd for a day offset from Mon 1 Dec. */
+/** yyyy-mm-dd for a calendar day offset from today. */
 export function isoDay(dayOffset: number): string {
   const d = new Date(DEMO_DATE)
   d.setDate(d.getDate() + dayOffset)
   return toIso(d)
+}
+
+const isWeekend = (offset: number) => {
+  const day = new Date(DEMO_DATE.getTime() + offset * 86_400_000).getDay()
+  return day === 0 || day === 6
+}
+
+/** Calendar offset of the nth working day from today (0 = today, -1 = previous working day). */
+export function workday(n: number): number {
+  let offset = 0
+  const step = n < 0 ? -1 : 1
+  for (let left = Math.abs(n); left > 0; ) {
+    offset += step
+    if (!isWeekend(offset)) left--
+  }
+  return offset
+}
+
+/** Timestamp on the nth working day from today. */
+export function atWork(n: number, hours: number, minutes = 0): number {
+  return at(workday(n), hours, minutes)
+}
+
+/** yyyy-mm-dd for the nth working day from today. */
+export function isoWork(n: number): string {
+  return isoDay(workday(n))
+}
+
+/**
+ * Deadline n calendar days from today, moved off weekends: past ones back to Fri, ones due within
+ * 3 days back to Fri (if that's not before today), later ones on to Mon.
+ */
+export function dueIso(n: number): string {
+  let offset = n
+  if (isWeekend(offset)) {
+    let back = offset
+    while (isWeekend(back)) back--
+    if (n < 0 || (n <= 3 && back >= 0)) offset = back
+    else while (isWeekend(offset)) offset++
+  }
+  return isoDay(offset)
 }
 
 export function toIso(d: Date): string {
@@ -41,6 +78,43 @@ function parseIso(iso: string): Date {
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "Tue" */
+export function weekday(input: string | number): string {
+  const d = typeof input === 'string' ? parseIso(input) : new Date(input)
+  return WEEKDAY[d.getDay()]
+}
+
+const WEEKDAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+/** "Tuesday" */
+export function weekdayLong(input: string | number): string {
+  const d = typeof input === 'string' ? parseIso(input) : new Date(input)
+  return WEEKDAY_LONG[d.getDay()]
+}
+
+/** "2 Dec" */
+export function dayMonth(input: string | number): string {
+  const d = typeof input === 'string' ? parseIso(input) : new Date(input)
+  return `${d.getDate()} ${MONTH[d.getMonth()]}`
+}
+
+/** "2Dec", for file names. */
+export function dayMonthCompact(input: string | number): string {
+  return dayMonth(input).replace(' ', '')
+}
+
+/** Short month name, monthOffset months from this one ("Nov" for -1 in December). */
+export function monthName(monthOffset = 0): string {
+  const d = new Date(DEMO_DATE)
+  d.setDate(1)
+  d.setMonth(d.getMonth() + monthOffset)
+  return MONTH[d.getMonth()]
+}
+
+/** How a person would write a deadline: "Tue" within the week, "Tue 16 Dec" further out. */
+export function byWhen(iso: string): string {
+  return Math.abs(dayDiff(parseIso(iso).getTime())) <= 6 ? weekday(iso) : formatDay(iso)
+}
 
 /** "Tue 2 Dec" */
 export function formatDay(input: string | number): string {
@@ -85,8 +159,17 @@ export function deadlineTone(iso: string | null): DeadlineTone {
   if (!iso) return 'none'
   const diff = dayDiff(parseIso(iso).getTime())
   if (diff < 0) return 'overdue'
-  if (diff <= 1) return 'soon'
+  if (diff <= 3) return 'soon'
   return 'normal'
+}
+
+/** "Due today", "Due tomorrow", "Due in 5 days", "1 day overdue", "3 days overdue". */
+export function deadlineHint(iso: string): string {
+  const diff = dayDiff(parseIso(iso).getTime())
+  if (diff === 0) return 'Due today'
+  if (diff === 1) return 'Due tomorrow'
+  if (diff > 1) return `Due in ${diff} days`
+  return `${-diff} day${diff === -1 ? '' : 's'} overdue`
 }
 
 export function deadlineValue(iso: string | null): number {

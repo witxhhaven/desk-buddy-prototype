@@ -1,10 +1,12 @@
 import type { AgentFlow, Artifact, ReplyDraft, Task } from '../../types'
+import { byWhen, DUE } from '../dates'
 import { formatDay } from '../../lib/time'
 import { getPerson } from '../people'
 import { SOURCE_LABEL } from '../sources'
 import { budgetFlow } from './budget'
 import { headcountFlow } from './headcount'
 import { loginComplaintsFlow } from './loginComplaints'
+import { marketingBudgetFlow } from './marketingBudget'
 import { savedDraftsPrdFlow } from './savedDraftsPrd'
 import { riskRegisterFlow } from './riskRegister'
 import { roadmapFlow } from './roadmap'
@@ -18,6 +20,7 @@ const SCRIPTED: Record<string, AgentFlow> = {
   T035: roadmapFlow,
   T039: townhallFlow,
   T038: budgetFlow,
+  T036: marketingBudgetFlow,
   T041: savedDraftsPrdFlow,
   T043: loginComplaintsFlow,
   T045: yearEndLunchFlow,
@@ -43,12 +46,10 @@ export function getReviewedArtifact(task: Task, flow: AgentFlow = getFlow(task))
 
 /** Reply drafts for reply-only tasks: approvals, confirmations and nominations need an answer, not a document. */
 const REPLIES: Record<string, string> = {
-  T036:
-    'Hi Jason,\n\nThanks for the draft. A few comments on the analytics tool paper:\n• Section 3: please add the data residency requirement (hosted in Singapore, Government Cloud).\n• Section 5: the 3-year cost should include the vendor onboarding fee.\n• I am waiting on Finance for the updated cost figures, and will send the final numbers once I have them.\n\nThanks,\nAlvin',
   T044:
     'Hi Wei Ming,\n\nThanks for the revised terms. We are ok with the 99.5% monthly uptime clause, provided planned maintenance stays outside 7am–11pm and the service credits in clause 8.2 stay as drafted.\n\nPlease send the final version for signing.\n\nThanks,\nAlvin',
   T046:
-    'Hi Rachel,\n\nThanks for writing these up. The acceptance criteria for the eligibility checker look good, with 2 changes:\n• Show the result in plain language ("You may qualify for…"), not as a score.\n• Residents should be able to check without logging in. Only applying needs login.\n\nHappy for the squad to take it into sprint planning on Wed.\n\nThanks,\nAlvin',
+    `Hi Rachel,\n\nThanks for writing these up. The acceptance criteria for the eligibility checker look good, with 2 changes:\n• Show the result in plain language ("You may qualify for…"), not as a score.\n• Residents should be able to check without logging in. Only applying needs login.\n\nHappy for the squad to take it into sprint planning on ${byWhen(DUE.T046)}.\n\nThanks,\nAlvin`,
 }
 
 function buildGenericFlow(task: Task): AgentFlow {

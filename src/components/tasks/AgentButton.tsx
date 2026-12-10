@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { Sparkle } from 'lucide-react'
+import { FileSearch, Sparkle } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { agentUi } from '../../lib/agentStatus'
 import { useApp } from '../../store/appStore'
@@ -51,7 +51,7 @@ export function AgentButton({
   }
   if (ui.kind === 'review') {
     return (
-      <Button size={size} className={className} variant="review" onClick={stop(openChat)} icon={<Sparkle className="size-3.5 fill-current" />}>
+      <Button size={size} className={className} variant="review" onClick={stop(openChat)} icon={<FileSearch className="size-3.5" />}>
         Ready to review
       </Button>
     )

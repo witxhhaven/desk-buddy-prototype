@@ -1,4 +1,5 @@
 import type { AgentFlow, Artifact } from '../../types'
+import { byWhen, dayMonth, DUE, EVENT, formatDay, LUNCH_LEAVE } from '../dates'
 
 /** T045: Sarah's year-end lunch headcount. Desk builds a name list from the lunch poll and team calendar. */
 const rows = [
@@ -7,7 +8,7 @@ const rows = [
   { label: 'Kelvin Tan', value: 1 },
   { label: 'Grace Lim', value: 1, note: 'Vegetarian' },
   { label: 'Muthu Kumar', value: 1 },
-  { label: 'Hannah Ong', value: 0, note: 'On leave 15–23 Dec (team calendar)' },
+  { label: 'Hannah Ong', value: 0, note: `On leave ${LUNCH_LEAVE} (team calendar)` },
   { label: 'Benjamin Chua', value: 1 },
   { label: 'Siti Zulaikha', value: 1, note: 'Halal' },
   { label: 'Ryan Goh', value: 0, note: 'No reply to the lunch poll yet', flagged: true },
@@ -31,7 +32,7 @@ const revisedArtifact: Artifact = {
 export const yearEndLunchFlow: AgentFlow = {
   suggestion: 'the team headcount list and your reply to Sarah',
   prompt:
-    'Help me complete my task T045 "Send squad headcount for year-end lunch", due Fri 5 Dec.\n\nSarah asked on Teams how many from our squad are coming to the year-end lunch on 19 Dec. Put together a name list from the lunch poll replies and the team calendar, with dietary needs, then draft a reply to Sarah with the list attached.\n\nDon\'t send anything until I\'ve reviewed it.',
+    `Help me complete my task T045 "Send squad headcount for year-end lunch", due ${formatDay(DUE.T045)}.\n\nSarah asked on Teams how many from our squad are coming to the year-end lunch on ${dayMonth(EVENT.lunch)}. Put together a name list from the lunch poll replies and the team calendar, with dietary needs, then draft a reply to Sarah with the list attached.\n\nDon't send anything until I've reviewed it.`,
   ack: "On it. I'll build the name list first and check it with you before drafting anything to Sarah.",
   steps: [
     {
@@ -74,7 +75,7 @@ export const yearEndLunchFlow: AgentFlow = {
       channel: 'Teams',
       to: 'Sarah',
       subject: 'Re: Year-end lunch headcount',
-      body: "Hi Sarah! We'll have 9 from our team for the year-end lunch on 19 Dec (2 halal, 1 vegetarian). Hannah is on leave that week. Name list attached.\n\nThanks!\nAlvin",
+      body: `Hi Sarah! We'll have 9 from our team for the year-end lunch on ${dayMonth(EVENT.lunch)} (2 halal, 1 vegetarian). Hannah is on leave that week. Name list attached.\n\nThanks!\nAlvin`,
       attachment: 'Year_end_lunch_headcount.xlsx',
     },
   },
@@ -83,7 +84,7 @@ export const yearEndLunchFlow: AgentFlow = {
     channel: 'Teams',
     to: 'Sarah',
     subject: 'Re: Year-end lunch headcount',
-    body: "Hi Sarah! 7 from our team confirmed for the year-end lunch on 19 Dec (2 halal, 1 vegetarian). Ryan and Mei Ling haven't confirmed yet, so I'll update you by Wed. Name list attached.\n\nThanks!\nAlvin",
+    body: `Hi Sarah! 7 from our team confirmed for the year-end lunch on ${dayMonth(EVENT.lunch)} (2 halal, 1 vegetarian). Ryan and Mei Ling haven't confirmed yet, so I'll update you by ${byWhen(DUE.T045)}. Name list attached.\n\nThanks!\nAlvin`,
     attachment: 'Year_end_lunch_headcount.xlsx',
   },
 }

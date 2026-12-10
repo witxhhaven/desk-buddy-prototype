@@ -1,4 +1,5 @@
 import type { AgentFlow, Artifact } from '../../types'
+import { dayMonth, EVENT, FILE } from '../dates'
 
 const artifact: Artifact = {
   kind: 'findings',
@@ -6,7 +7,7 @@ const artifact: Artifact = {
   openLabel: 'Open in Excel',
   stats: [
     { label: 'Complaints', value: '37' },
-    { label: 'Since', value: '3.1 release (27 Nov)' },
+    { label: 'Since', value: `3.1 release (${dayMonth(EVENT.release31)})` },
     { label: 'On Safari / iOS', value: '82%' },
   ],
   columns: ['Issue', 'Reports', 'Likely cause'],
@@ -19,7 +20,7 @@ const artifact: Artifact = {
 }
 
 /** Priya's export of the raw complaints (hotline, app feedback, email), attached to her Slack message. */
-const EXPORT = 'SupportGo_login_complaints_27Nov-1Dec.xlsx'
+const EXPORT = FILE.complaints
 const complaintsExport: Artifact = {
   kind: 'spreadsheet',
   fileName: EXPORT,
@@ -38,7 +39,7 @@ const complaintsExport: Artifact = {
 }
 
 const body = (extra: string) =>
-  `Hi Priya, I looked into the login complaints. There are 37 reports since the 27 Nov release, mostly on Safari / iOS:\n• 21 are being logged out mid-application after about 5 minutes. This lines up with the session timeout change in 3.1.\n• 9 are stuck in an SSO loop, likely Safari blocking third-party cookies.\n• 5 are OTP delays, which are unrelated.\n\n${extra}`
+  `Hi Priya, I looked into the login complaints. There are 37 reports since the ${dayMonth(EVENT.release31)} release, mostly on Safari / iOS:\n• 21 are being logged out mid-application after about 5 minutes. This lines up with the session timeout change in 3.1.\n• 9 are stuck in an SSO loop, likely Safari blocking third-party cookies.\n• 5 are OTP delays, which are unrelated.\n\n${extra}`
 
 export const loginComplaintsFlow: AgentFlow = {
   suggestion: 'investigating the complaints and drafting an update for #supportgo-ops',
@@ -67,7 +68,7 @@ export const loginComplaintsFlow: AgentFlow = {
   reviewRowLabel: 'Review findings',
   replyRowLabel: 'Review reply in #supportgo-ops',
   artifactIntro:
-    "Here's what I found. Most complaints point to the session timeout change in the 27 Nov release. Please check before I draft the reply.",
+    `Here's what I found. Most complaints point to the session timeout change in the ${dayMonth(EVENT.release31)} release. Please check before I draft the reply.`,
   artifact,
   sourceFiles: { [EXPORT]: complaintsExport },
   artifactSummary: {

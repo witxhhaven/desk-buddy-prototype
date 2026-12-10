@@ -1,6 +1,7 @@
 import { Check, RotateCcw, Star, Trash2 } from 'lucide-react'
 import { getPerson } from '../../data/people'
-import { deadlineTone, formatDay, formatTime } from '../../lib/time'
+import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
+import { deadlineHint, deadlineTone, formatDay, formatTime } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import type { Task } from '../../types'
@@ -18,19 +19,17 @@ export function DeadlineCell({ task }: { task: Task }) {
     return <span className="text-[13px] text-ink-500">{formatDay(task.completedAt)}</span>
   }
   const tone = deadlineTone(task.deadline)
-  return (
-    <span
-      className={cn(
-        'text-[13px]',
-        tone === 'overdue' && 'font-medium text-red-600',
-        tone === 'soon' && 'text-orange-600',
-        tone === 'normal' && 'text-ink-900',
-        tone === 'none' && 'text-ink-400',
-      )}
-    >
+  const label = (
+    <span tabIndex={task.deadline ? 0 : undefined} className={cn('rounded text-[13px] whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-brand-500', DEADLINE_TONE_CLASS[tone])}>
       {task.deadline ? formatDay(task.deadline) : 'No date'}
-      {tone === 'overdue' && <span className="ml-1 text-[11px]">· overdue</span>}
     </span>
+  )
+  if (!task.deadline) return label
+  // Wrapped so the tooltip centres on the date, not on the whole grid cell.
+  return (
+    <div>
+      <Tooltip content={deadlineHint(task.deadline)}>{label}</Tooltip>
+    </div>
   )
 }
 

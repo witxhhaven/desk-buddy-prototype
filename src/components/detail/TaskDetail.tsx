@@ -15,9 +15,13 @@ function DetailActions({ task, onDeleted }: { task: Task; onDeleted: () => void 
   const markDone = useApp((s) => s.markDone)
   const reopen = useApp((s) => s.reopen)
   const deleteTask = useApp((s) => s.deleteTask)
+  const toggleStar = useApp((s) => s.toggleStar)
   const completed = task.status === 'completed'
   return (
     <div className="flex items-center justify-end gap-2">
+      <IconButton label={task.starred ? 'Unstar task' : 'Star task'} aria-pressed={!!task.starred} onClick={() => toggleStar(task.id)}>
+        <Star className={cn('size-4', task.starred ? 'fill-amber-400 text-amber-500' : 'text-ink-400')} />
+      </IconButton>
       <AgentButton task={task} />
       {completed ? (
         <Button variant="success" icon={<Check className="size-4" />} onClick={() => reopen(task.id)} title="Click to reopen">
@@ -44,26 +48,15 @@ function DetailActions({ task, onDeleted }: { task: Task; onDeleted: () => void 
 
 function TitleBlock({ task }: { task: Task }) {
   const updateTask = useApp((s) => s.updateTask)
-  const toggleStar = useApp((s) => s.toggleStar)
   return (
-    <div className="flex items-start gap-1.5">
-      <div className="min-w-0 flex-1">
+    <div>
+      <div className="min-w-0">
         <EditableText
           value={task.title}
           onCommit={(title) => updateTask(task.id, { title })}
           className="py-0.5 text-2xl leading-snug font-semibold text-ink-900"
         />
       </div>
-      <button
-        type="button"
-        aria-label={task.starred ? 'Unstar task' : 'Star task'}
-        aria-pressed={!!task.starred}
-        title={task.starred ? 'Unstar' : 'Star'}
-        onClick={() => toggleStar(task.id)}
-        className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-black/5"
-      >
-        <Star className={cn('size-5', task.starred ? 'fill-amber-400 text-amber-500' : 'text-ink-400')} />
-      </button>
     </div>
   )
 }
@@ -149,7 +142,7 @@ export function TaskDetailDrawerContent({ task, onClose }: { task: Task; onClose
       <div className="mt-4 empty:hidden">
         <FilesCard task={task} />
       </div>
-      <div className="mt-7">
+      <div className="mt-10">
         <ActivitySection task={task} />
       </div>
     </div>

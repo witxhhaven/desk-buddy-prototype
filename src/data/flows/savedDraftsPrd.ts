@@ -1,4 +1,5 @@
 import type { AgentFlow, Artifact } from '../../types'
+import { BASELINE_MONTH, DUE, EVENT, formatDay, LAST_MONTH, weekdayLong } from '../dates'
 
 /** T041: Daniel wants a short PRD for "Save and continue later" before it goes into the Q1 roadmap. */
 const sections = [
@@ -12,7 +13,7 @@ const sections = [
   {
     title: 'Goals and success measures',
     bullets: ['Cut drop-off on applications from 38% to under 20%', 'Reduce “lost my application” hotline calls by half', 'No increase in incomplete or duplicate submissions'],
-    flagged: 'The 38% baseline is from September analytics. November data is not in yet.',
+    flagged: `The 38% baseline is from ${BASELINE_MONTH} analytics. ${LAST_MONTH} data is not in yet.`,
   },
   {
     title: 'Who it’s for',
@@ -45,16 +46,16 @@ const artifact: Artifact = {
 const revised: Artifact = {
   ...artifact,
   fileName: 'PRD_Save_and_continue_later_v2.docx',
-  sections: sections.map((s) => (s.flagged ? { ...s, flagged: undefined, bullets: [...s.bullets, 'Baseline (38%) from Sep analytics, to be updated with Nov data'] } : s)),
+  sections: sections.map((s) => (s.flagged ? { ...s, flagged: undefined, bullets: [...s.bullets, `Baseline (38%) from ${BASELINE_MONTH} analytics, to be updated with ${LAST_MONTH} data`] } : s)),
 }
 
 const body = (file: string) =>
-  `Hi Daniel,\n\nAttached is a short PRD for "Save and continue later" for Wednesday's meeting. It covers the problem, success measures, requirements and a timeline to launch with 3.4 in April.\n\nThe main ask is to confirm it goes into the Q1 roadmap for the Applications squad.\n\nBest,\nAlvin\n\n(${file})`
+  `Hi Daniel,\n\nAttached is a short PRD for "Save and continue later" for ${weekdayLong(DUE.T041)}'s meeting. It covers the problem, success measures, requirements and a timeline to launch with 3.4 in April.\n\nThe main ask is to confirm it goes into the Q1 roadmap for the Applications squad.\n\nBest,\nAlvin\n\n(${file})`
 
 export const savedDraftsPrdFlow: AgentFlow = {
   suggestion: 'a first draft of the PRD from the weekly sync notes',
   prompt:
-    'Help me complete my task T041 "Draft PRD for Save and continue later feature", due Wed 3 Dec.\n\nDaniel asked in Friday\'s weekly sync for a short PRD on letting residents save a SupportGo application and finish it later, before we commit it to the Q1 roadmap. Use the sync transcript, app analytics and hotline feedback to draft it, then draft a cover email to Daniel.\n\nDon\'t send anything until I\'ve reviewed it.',
+    `Help me complete my task T041 "Draft PRD for Save and continue later feature", due ${formatDay(DUE.T041)}.\n\nDaniel asked in ${weekdayLong(EVENT.weeklySync)}'s weekly sync for a short PRD on letting residents save a SupportGo application and finish it later, before we commit it to the Q1 roadmap. Use the sync transcript, app analytics and hotline feedback to draft it, then draft a cover email to Daniel.\n\nDon't send anything until I've reviewed it.`,
   ack: "On it. I'll pull the analytics and feedback, draft the PRD and check with you before anything goes to Daniel.",
   steps: [
     {
@@ -81,7 +82,7 @@ export const savedDraftsPrdFlow: AgentFlow = {
     after: ', so please check it before Desk drafts the email to Daniel.',
   },
   questions: [
-    'The 38% drop-off baseline is from September analytics. Label it as such, or wait for November data?',
+    `The 38% drop-off baseline is from ${BASELINE_MONTH} analytics. Label it as such, or wait for ${LAST_MONTH} data?`,
     'Is 30 days the right time to keep drafts, given the data retention policy?',
   ],
   approveLabel: 'Approve PRD',

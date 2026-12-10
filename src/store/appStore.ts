@@ -6,7 +6,7 @@ import { DEFAULT_INSTRUCTIONS, INITIAL_SOURCES, type ScanScheduleId } from '../d
 import { idleAgent, initialTasks, scanPool, seedTask } from '../data/tasks'
 import { getFlow, getReply } from '../data/flows'
 import { getPerson } from '../data/people'
-import { at, formatDay, now } from '../lib/time'
+import { at, formatDay, isoDay, now } from '../lib/time'
 import { uid } from '../lib/utils'
 import { toast } from './toastStore'
 import { appLocation, appPathname, navigateTo } from '../lib/nav'
@@ -36,7 +36,8 @@ export interface NewTaskInput {
 export type TaskPatch = Partial<Pick<Task, 'title' | 'description' | 'deadline' | 'requesterId' | 'tag'>>
 
 interface AppState {
-  onboarding: { step: OnboardingStep; fetchStartedAt: number }
+  /** pausedAt: set while the scan is paused (click the progress bar). */
+  onboarding: { step: OnboardingStep; fetchStartedAt: number; pausedAt?: number | null }
   sources: Source[]
   instructions: string
   instructionsEditedAt: number
@@ -59,6 +60,14 @@ interface AppState {
   setSourceStatus: (id: Source['id'], status: Source['status']) => void
   startFetch: (instructions: string | null) => void
   skipOnboarding: () => void
+  /** Scanning page: click the bar to pause / resume. */
+  toggleFetchPause: () => void
+  /** Scanning page →: end the scan now. */
+  finishFetch: () => void
+  /** Scanning page ←: cancel the scan and go back to the instructions step. */
+  cancelFetch: () => void
+  /** Task list ←: run the scanning page again (prototype walkthrough). */
+  replayFetch: () => void
 
   // settings
   saveScanSettings: (instructions: string, schedule: ScanScheduleId) => void
@@ -252,6 +261,10 @@ function nextTaskId(tasks: Task[]): string {
   return `T${String(max + 1).padStart(3, '0')}`
 }
 
+/** Bump SEED_VERSION when the mock tasks change, so saved demos pick up the new data. */
+const SEED_VERSION = 8
+const seedStamp = () => `${isoDay(0)}#${SEED_VERSION}`
+
 function freshState() {
   return {
     onboarding: { step: 'welcome' as OnboardingStep, fetchStartedAt: 0 },
@@ -315,6 +328,32 @@ export const useApp = create<AppState>()(
             s.instructionsEditedAt = now()
           }
           s.onboarding = { step: 'fetching', fetchStartedAt: now() }
+        }),
+
+      toggleFetchPause: () =>
+        set((s) => {
+          const o = s.onboarding
+          if (o.step !== 'fetching') return
+          if (o.pausedAt) {
+            o.fetchStartedAt += now() - o.pausedAt
+            o.pausedAt = null
+          } else o.pausedAt = now()
+        }),
+
+      finishFetch: () =>
+        set((s) => {
+          if (s.onboarding.step !== 'fetching') return
+          s.onboarding = { step: 'fetching', fetchStartedAt: now() - TIMING.fetch / s.speed, pausedAt: null }
+        }),
+
+      cancelFetch: () =>
+        set((s) => {
+          s.onboarding = { step: 'instructions', fetchStartedAt: 0, pausedAt: null }
+        }),
+
+      replayFetch: () =>
+        set((s) => {
+          s.onboarding = { step: 'fetching', fetchStartedAt: now(), pausedAt: null }
         }),
 
       skipOnboarding: () =>
@@ -591,7 +630,7 @@ export const useApp = create<AppState>()(
         const t = now()
         const elapsed = (since: number) => (t - since) * speed
 
-        const needsFetchDone = s0.onboarding.step === 'fetching' && elapsed(s0.onboarding.fetchStartedAt) >= TIMING.fetch
+        const needsFetchDone = s0.onboarding.step === 'fetching' && !s0.onboarding.pausedAt && elapsed(s0.onboarding.fetchStartedAt) >= TIMING.fetch
         const needsScanDone = s0.scan.scanningSince !== null && elapsed(s0.scan.scanningSince) >= TIMING.scan
         const agentUpdates = s0.tasks.some((task) => {
           if (task.status !== 'todo' || task.deletedAt) return false
@@ -762,9 +801,13 @@ export const useApp = create<AppState>()(
         const sources = p.sources
           ? INITIAL_SOURCES.map((d) => ({ ...d, status: p.sources!.find((x) => x.id === d.id)?.status ?? d.status }))
           : current.sources
-        return { ...current, ...p, sources }
+        // Dates are live, so a save from an earlier day gets a fresh task list laid out around today.
+        const stale = (persisted as { seededOn?: string } | null)?.seededOn !== seedStamp()
+        const fresh = stale ? { tasks: current.tasks, chats: current.chats, scan: current.scan } : {}
+        return { ...current, ...p, sources, ...fresh }
       },
       partialize: (s) => ({
+        seededOn: seedStamp(),
         onboarding: s.onboarding,
         sources: s.sources,
         instructions: s.instructions,

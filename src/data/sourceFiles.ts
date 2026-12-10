@@ -1,4 +1,5 @@
 import type { Artifact } from '../types'
+import { dayMonth, DUE, EVENT, FILE, FY, formatDay, NEXT_FY, weekdayLong } from './dates'
 
 const doc = (fileName: string, heading: string, sections: { title: string; bullets: string[]; flagged?: string }[]): Artifact => ({
   kind: 'document',
@@ -13,35 +14,23 @@ const doc = (fileName: string, heading: string, sections: { title: string; bulle
  * These are what the requester sent, before Desk does anything.
  */
 export const SOURCE_FILES: Record<string, Artifact> = {
-  'Weekly sync – transcript.docx': doc('Weekly sync – transcript.docx', 'SupportGo weekly sync · Fri 28 Nov', [
+  'Weekly sync – transcript.docx': doc('Weekly sync – transcript.docx', `SupportGo weekly sync · ${formatDay(EVENT.weeklySync)}`, [
     { title: 'Attendees', bullets: ['Daniel Rahman (chair), Alvin Leu, Rachel Koh, Priya Nair'] },
     {
       title: 'Hotline feedback',
       bullets: [
         'Priya: “Top hotline reason this month is residents who lost a half-done application.”',
-        'Rachel: “Most of them were logged out after 3.1. The timeout fix ships on 8 Dec.”',
+        `Rachel: “Most of them were logged out after 3.1. The timeout fix ships on ${dayMonth(EVENT.fix311)}.”`,
       ],
     },
     {
       title: 'Save and continue later',
       bullets: [
         'Daniel: “Even with the fix, people can’t finish in one go. We need save-and-continue.”',
-        'Daniel: “Alvin, can you write up a short PRD before we commit it to Q1? Problem, success measures, rough timeline. I want it for Wednesday.”',
+        `Daniel: “Alvin, can you write up a short PRD before we commit it to Q1? Problem, success measures, rough timeline. I want it for ${weekdayLong(DUE.T041)}.”`,
       ],
     },
-    { title: 'Actions', bullets: ['Alvin: PRD for save-and-continue, by Wed 3 Dec', 'Rachel: timeout fix in 3.1.1, 8 Dec'] },
-  ]),
-
-  'Analytics_tool_procurement_draft_v2.docx': doc('Analytics_tool_procurement_draft_v2.docx', 'Approval to procure a product analytics tool for SupportGo', [
-    { title: '1. Purpose', bullets: ['Seek approval to buy a product analytics tool to track where residents drop off in SupportGo.'] },
-    { title: '2. Background', bullets: ['Today the team relies on monthly reports from the hosting vendor, 4–6 weeks late.'] },
-    {
-      title: '3. Requirements',
-      bullets: ['Funnel and drop-off tracking per screen', 'No personal data stored; IDs masked', 'Dashboards for product and ops teams'],
-    },
-    { title: '4. Options considered', bullets: ['Option 1: Subscription tool, 3-year term', 'Option 2: Build in-house on the data platform'] },
-    { title: '5. Cost', bullets: ['3-year cost: $[TBC by Finance]'], flagged: 'Jason: waiting on Finance for the updated cost figures.' },
-    { title: '6. Recommendation', bullets: ['Option 1, as it can be live within 8 weeks.'] },
+    { title: 'Actions', bullets: [`Alvin: PRD for save-and-continue, by ${formatDay(DUE.T041)}`, `Rachel: timeout fix in 3.1.1, ${dayMonth(EVENT.fix311)}`] },
   ]),
 
   'SLA_terms_rev2.pdf': doc('SLA_terms_rev2.pdf', 'SupportGo hosting renewal · Service levels (rev 2)', [
@@ -72,17 +61,17 @@ export const SOURCE_FILES: Record<string, Artifact> = {
     },
   ]),
 
-  'Steering meeting notes – 24 Nov.docx': doc('Steering meeting notes – 24 Nov.docx', 'SupportGo steering committee · Mon 24 Nov', [
-    { title: 'Updates', bullets: ['3.1 released on 27 Nov with live payment status.', 'Grant for the new scheme opens in January.'] },
+  [FILE.steeringNotes]: doc(FILE.steeringNotes, `SupportGo steering committee · ${formatDay(EVENT.steering)}`, [
+    { title: 'Updates', bullets: [`3.1 released on ${dayMonth(EVENT.release31)} with live payment status.`, 'Grant for the new scheme opens in January.'] },
     { title: 'Risks discussed', bullets: ['New: residents logged out mid-application after 3.1.', 'Peak load when the new grant opens.'] },
-    { title: 'Actions', bullets: ['Alvin to send the top risks for the January grant launch, including the login issue, by next Thursday.'] },
+    { title: 'Actions', bullets: [`Alvin to send the top risks for the January grant launch, including the login issue, by ${formatDay(DUE.T033)}.`] },
   ]),
 
-  'SupportGo_FY26_budget_v1.xlsx': {
+  [FILE.budgetV1]: {
     kind: 'spreadsheet',
-    fileName: 'SupportGo_FY26_budget_v1.xlsx',
+    fileName: FILE.budgetV1,
     openLabel: 'Open in Excel',
-    columns: ['Budget line', 'FY26 ($k)', 'Note'],
+    columns: ['Budget line', `${NEXT_FY} ($k)`, 'Note'],
     rows: [
       { label: 'Cloud hosting', value: 340 },
       { label: 'Vendor development team', value: 1200, note: 'Old contract rate' },
@@ -91,6 +80,21 @@ export const SOURCE_FILES: Record<string, Artifact> = {
       { label: 'User research and usability testing', value: 60 },
     ],
     totalLabel: 'Total',
+  },
+
+  [FILE.marketingAllocation]: {
+    kind: 'spreadsheet',
+    fileName: FILE.marketingAllocation,
+    openLabel: 'Open in Excel',
+    columns: ['Budget line', `${FY} budget ($k)`, 'Spent'],
+    rows: [
+      { label: 'Digital ads (social and search)', value: 120, note: 'TBC by Finance', flagged: true },
+      { label: 'Outreach events and roadshows', value: 80, note: 'TBC by Finance', flagged: true },
+      { label: 'Video production', value: 50, note: 'TBC by Finance', flagged: true },
+      { label: 'Print and collaterals', value: 30, note: 'TBC by Finance', flagged: true },
+      { label: 'Translation (4 languages)', value: 20, note: 'TBC by Finance', flagged: true },
+    ],
+    totalLabel: 'Total budget',
   },
 
   'SupportGo_roadmap_Q1-Q2_v3.xlsx': {

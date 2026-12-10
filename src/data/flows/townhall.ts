@@ -1,8 +1,9 @@
 import type { AgentFlow, Artifact } from '../../types'
+import { dayMonth, DUE, EVENT, formatDay, weekdayLong } from '../dates'
 
-/** T039: Sarah needs a short deck on SupportGo for the Monday townhall. Desk drafts the slides. */
+/** T039: Sarah needs a short deck on SupportGo for the townhall. Desk drafts the slides. */
 const slides = [
-  { title: 'SupportGo: our year in review', bullets: ['Product update for the Monday townhall', 'Alvin Leu, Product Manager'] },
+  { title: 'SupportGo: our year in review', bullets: [`Product update for the ${weekdayLong(EVENT.townhall)} townhall`, 'Alvin Leu, Product Manager'] },
   {
     title: 'What we shipped',
     bullets: ['Online applications for 3 more grant schemes', 'Forms prefilled from existing government records', 'Live payment status, so residents stop calling to ask'],
@@ -10,11 +11,11 @@ const slides = [
   {
     title: 'What changed for residents',
     bullets: ['182,000 applications submitted in the app this year', 'Average time to apply down from 25 to 9 minutes', 'Satisfaction 4.3 / 5'],
-    flagged: 'The satisfaction score is from the September survey. The Q4 survey closes on 5 Dec.',
+    flagged: 'The satisfaction score is from the September survey. Newer Q4 results may be available.',
   },
   {
     title: 'What residents told us',
-    bullets: ['Some were logged out mid-application after the 3.1 release. A fix ships on 8 Dec', 'Many asked for the app in Malay, Chinese and Tamil'],
+    bullets: [`Some were logged out mid-application after the 3.1 release. A fix ships on ${dayMonth(EVENT.fix311)}`, 'Many asked for the app in Malay, Chinese and Tamil'],
   },
   {
     title: 'What’s next (Q1–Q2)',
@@ -26,7 +27,7 @@ const artifact: Artifact = {
   kind: 'slides',
   fileName: 'SupportGo_townhall_update.pptx',
   openLabel: 'Open in PowerPoint',
-  heading: 'Monday townhall',
+  heading: `${weekdayLong(EVENT.townhall)} townhall`,
   slides,
 }
 
@@ -35,12 +36,12 @@ const revised: Artifact = {
   slides: slides.map((s) => (s.flagged ? { title: s.title, bullets: s.bullets.map((b) => (b.startsWith('Satisfaction') ? 'Satisfaction 4.3 / 5 (Sep survey)' : b)) } : s)),
 }
 
-const body = `Hi Sarah,\n\nHere are the 5 SupportGo slides for Monday's townhall: what we shipped, the impact for residents, what they told us and what's next.\n\nLet me know if you need them in the townhall template.\n\nThanks,\nAlvin`
+const body = `Hi Sarah,\n\nHere are the 5 SupportGo slides for ${weekdayLong(EVENT.townhall)}'s townhall: what we shipped, the impact for residents, what they told us and what's next.\n\nLet me know if you need them in the townhall template.\n\nThanks,\nAlvin`
 
 export const townhallFlow: AgentFlow = {
   suggestion: 'a first draft of the townhall slides and your reply to Sarah',
   prompt:
-    'Help me complete my task T039 "Prepare SupportGo slides for Monday townhall", due Thu 4 Dec.\n\nSarah from Comms asked on Teams for about 5 slides on SupportGo for Monday\'s townhall: what we shipped this year and what\'s next. Draft the deck from our release notes and app stats, then draft a reply to Sarah with it attached.\n\nDon\'t send anything until I\'ve reviewed it.',
+    `Help me complete my task T039 "Prepare SupportGo slides for ${weekdayLong(EVENT.townhall)} townhall", due ${formatDay(DUE.T039)}.\n\nSarah from Comms asked on Teams for about 5 slides on SupportGo for ${weekdayLong(EVENT.townhall)}'s townhall: what we shipped this year and what's next. Draft the deck from our release notes and app stats, then draft a reply to Sarah with it attached.\n\nDon't send anything until I've reviewed it.`,
   ack: "On it. I'll draft the slides first and check them with you before anything goes to Sarah.",
   steps: [
     {
@@ -74,8 +75,8 @@ export const townhallFlow: AgentFlow = {
   revision: {
     artifact: revised,
     intro: "Updated. The satisfaction score is now labelled \"Sep survey\". Here's the reply to Sarah. I won't send it until you approve.",
-    reply: { channel: 'Teams', to: 'Sarah', subject: 'SupportGo slides for Monday townhall', body, attachment: 'SupportGo_townhall_update.pptx' },
+    reply: { channel: 'Teams', to: 'Sarah', subject: `SupportGo slides for ${weekdayLong(EVENT.townhall)} townhall`, body, attachment: 'SupportGo_townhall_update.pptx' },
   },
   replyIntro: "Here's the reply to Sarah with the slides attached. I won't send it until you approve.",
-  reply: { channel: 'Teams', to: 'Sarah', subject: 'SupportGo slides for Monday townhall', body, attachment: 'SupportGo_townhall_update.pptx' },
+  reply: { channel: 'Teams', to: 'Sarah', subject: `SupportGo slides for ${weekdayLong(EVENT.townhall)} townhall`, body, attachment: 'SupportGo_townhall_update.pptx' },
 }
