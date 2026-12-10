@@ -1,0 +1,131 @@
+import { ArrowDown, Check, Sparkle, Trash2 } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { cn } from '../../lib/utils'
+import type { Task } from '../../types'
+import { Button, IconButton } from '../ui/Button'
+import { Checkbox } from '../ui/Checkbox'
+import { ROW_GRID, TaskRow } from './TaskRow'
+
+export interface Selection {
+  ids: Set<string>
+  set: (id: string, on: boolean) => void
+  setAll: (ids: string[], on: boolean) => void
+  clear: () => void
+}
+
+/** Bulk actions bar shown above the column header when rows are selected (BB-21). */
+export function BulkActionBar({
+  count,
+  onAsk,
+  onDone,
+  onDelete,
+  onClear,
+  showAgentActions,
+}: {
+  count: number
+  onAsk: () => void
+  onDone: () => void
+  onDelete: () => void
+  onClear: () => void
+  showAgentActions: boolean
+}) {
+  return (
+    <div className="flex animate-fade-in items-center gap-3 rounded-t-lg bg-brand-100/60 px-4 py-2">
+      <span className="text-[13px] font-semibold text-ink-900">{count} selected</span>
+      {showAgentActions && (
+        <>
+          <Button size="sm" variant="agent" onClick={onAsk} icon={<Sparkle className="size-3.5 fill-current" />}>
+            Ask Desk Buddy
+          </Button>
+          <IconButton label="Mark selected as done" tone="bordered" onClick={onDone}>
+            <Check className="size-4" />
+          </IconButton>
+        </>
+      )}
+      <IconButton label="Delete selected" tone="bordered" className="text-red-600" onClick={onDelete}>
+        <Trash2 className="size-4" />
+      </IconButton>
+      <Button variant="link" size="sm" className="ml-auto" onClick={onClear}>
+        Clear selection
+      </Button>
+    </div>
+  )
+}
+
+export function TaskTable({
+  title,
+  subtitle,
+  tasks,
+  selection,
+  onOpen,
+  onBulkAsk,
+  onBulkDone,
+  onBulkDelete,
+  empty,
+  deadlineLabel = 'Deadline',
+  sortedByDeadline = false,
+}: {
+  title: string
+  subtitle?: string
+  tasks: Task[]
+  selection: Selection
+  onOpen: (id: string) => void
+  onBulkAsk: () => void
+  onBulkDone: () => void
+  onBulkDelete: () => void
+  empty: ReactNode
+  deadlineLabel?: string
+  /** Show the sort arrow on the Deadline header only when the list is sorted by it. */
+  sortedByDeadline?: boolean
+}) {
+  const ids = tasks.map((t) => t.id)
+  const selectedHere = ids.filter((id) => selection.ids.has(id))
+  const all = ids.length > 0 && selectedHere.length === ids.length
+  const some = selectedHere.length > 0 && !all
+  const isOpenList = tasks.every((t) => t.status === 'todo')
+
+  return (
+    <section className="mt-8">
+      <div className="mb-3 flex items-center gap-2 px-1">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <span className="rounded-md bg-surface px-1.5 text-xs font-medium text-ink-500 ring-1 ring-line">{tasks.length}</span>
+        {subtitle && <span className="text-[13px] text-ink-500">{subtitle}</span>}
+      </div>
+
+      <div className="rounded-lg border border-line" role="table" aria-label={title}>
+        {selectedHere.length > 0 && (
+          <BulkActionBar
+            count={selectedHere.length}
+            showAgentActions={isOpenList}
+            onAsk={onBulkAsk}
+            onDone={onBulkDone}
+            onDelete={onBulkDelete}
+            onClear={selection.clear}
+          />
+        )}
+        <div
+          role="row"
+          className={cn(ROW_GRID, 'border-b border-line bg-surface py-2 pr-3 text-[11px] font-semibold tracking-wide text-ink-500 uppercase', selectedHere.length === 0 && 'rounded-t-lg')}
+        >
+          <div className="flex justify-center">
+            <Checkbox checked={all} indeterminate={some} onChange={(on) => selection.setAll(ids, on)} label="Select all" />
+          </div>
+          <span />
+          <span>Task</span>
+          <span className="flex items-center gap-1">
+            {deadlineLabel} {sortedByDeadline && <ArrowDown className="size-3" />}
+          </span>
+          <span>From</span>
+          <span />
+        </div>
+        {tasks.length === 0 ? (
+          <div className="px-6 py-14 text-center">{empty}</div>
+        ) : (
+          tasks.map((t) => (
+            <TaskRow key={t.id} task={t} selected={selection.ids.has(t.id)} onSelect={(on) => selection.set(t.id, on)} onOpen={() => onOpen(t.id)} />
+          ))
+        )}
+      </div>
+    </section>
+  )
+}

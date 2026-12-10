@@ -1,0 +1,66 @@
+import { Info } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { TIMING, useApp } from '../../store/appStore'
+import { now } from '../../lib/time'
+import type { Source } from '../../types'
+import { ProgressBar } from '../ui/Spinner'
+import { InfoCallout, OnboardingCard } from './OnboardingCard'
+
+const FOUND_PER_SOURCE: Record<Source['id'], number> = {
+  outlook: 5,
+  teams: 4,
+  slack: 2,
+  calendar: 1,
+  'meeting-notes': 2,
+}
+
+function joinNames(names: string[]) {
+  if (names.length <= 1) return names.join('')
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+/** UT-04 · Fetching your tasks (can leave and come back) */
+export function FetchingStep() {
+  const sources = useApp((s) => s.sources).filter((x) => x.status === 'connected')
+  const startedAt = useApp((s) => s.onboarding.fetchStartedAt)
+  const speed = useApp((s) => s.speed)
+  const [, force] = useState(0)
+
+  useEffect(() => {
+    const id = window.setInterval(() => force((n) => n + 1), 200)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const progress = Math.min(1, ((now() - startedAt) * speed) / TIMING.fetch)
+
+  // Each source gets an equal slice of the bar; the last 15% is dedup.
+  const readShare = 0.85 / Math.max(1, sources.length)
+  let label = 'Removing duplicates…'
+  let found = 0
+  for (let i = 0; i < sources.length; i++) {
+    const start = i * readShare
+    const n = FOUND_PER_SOURCE[sources[i].id]
+    if (progress < start + readShare) {
+      label = `Reading ${sources[i].shortName}…`
+      found += Math.floor(n * Math.max(0, (progress - start) / readShare))
+      break
+    }
+    found += n
+  }
+
+  return (
+    <OnboardingCard
+      title="Fetching your tasks…"
+      description={`Desk Buddy is scanning the last 7 days of ${joinNames(sources.map((s) => s.shortName))} for asks and deadlines.`}
+    >
+      <ProgressBar value={progress} />
+      <div className="mt-3 text-[13px] font-medium text-ink-900" aria-live="polite">
+        {label} {found} ask{found === 1 ? '' : 's'} found so far
+      </div>
+      <InfoCallout icon={<Info className="size-4" />} className="mt-8 border-none">
+        <strong className="font-semibold text-ink-900">You don't need to wait here.</strong> Feel free to leave this page.
+        Desk Buddy keeps fetching in the background and will let you know when your tasks are ready.
+      </InfoCallout>
+    </OnboardingCard>
+  )
+}

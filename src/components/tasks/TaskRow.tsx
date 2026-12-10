@@ -1,0 +1,153 @@
+import { Check, RotateCcw, Star, Trash2 } from 'lucide-react'
+import { getPerson } from '../../data/people'
+import { deadlineTone, formatDay, formatTime } from '../../lib/time'
+import { cn } from '../../lib/utils'
+import { useApp } from '../../store/appStore'
+import type { Task } from '../../types'
+import { Avatar } from '../ui/Avatar'
+import { Button, IconButton } from '../ui/Button'
+import { Checkbox } from '../ui/Checkbox'
+import { SourceChip } from '../ui/Chip'
+import { Tooltip } from '../ui/Tooltip'
+import { AgentButton } from './AgentButton'
+
+export const ROW_GRID = 'grid grid-cols-[40px_28px_minmax(0,1fr)_110px_56px_236px] items-center gap-x-2'
+
+export function DeadlineCell({ task }: { task: Task }) {
+  if (task.status === 'completed' && task.completedAt) {
+    return <span className="text-[13px] text-ink-500">Done {formatDay(task.completedAt)}</span>
+  }
+  const tone = deadlineTone(task.deadline)
+  return (
+    <span
+      className={cn(
+        'text-[13px]',
+        tone === 'overdue' && 'font-medium text-red-600',
+        tone === 'soon' && 'text-orange-600',
+        tone === 'normal' && 'text-ink-900',
+        tone === 'none' && 'text-ink-400',
+      )}
+    >
+      {task.deadline ? formatDay(task.deadline) : 'No date'}
+      {tone === 'overdue' && <span className="ml-1 text-[11px]">· overdue</span>}
+    </span>
+  )
+}
+
+export function RequesterAvatar({ task }: { task: Task }) {
+  const p = getPerson(task.requesterId)
+  return (
+    <Tooltip
+      content={
+        <>
+          <div className="font-semibold">{p.name}</div>
+          <div className="text-white/70">
+            {task.requesterId === 'me' ? 'Added' : 'Requested'} {formatDay(task.requestedAt)}, {formatTime(task.requestedAt)}
+          </div>
+        </>
+      }
+    >
+      <span tabIndex={0} className="rounded-full focus-visible:outline-2 focus-visible:outline-brand-500">
+        <Avatar initials={p.initials} size="sm" />
+      </span>
+    </Tooltip>
+  )
+}
+
+/** Second line under the title: source chip · ID · context (or live agent status). */
+export function RowMeta({ task }: { task: Task }) {
+  return (
+    <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-ink-500">
+      <SourceChip source={task.source} />
+      <span>{task.id}</span>
+      {task.context && (
+        <>
+          <span aria-hidden>·</span>
+          <span className="truncate">{task.context}</span>
+        </>
+      )}
+    </div>
+  )
+}
+
+export function TaskRow({
+  task,
+  selected,
+  onSelect,
+  onOpen,
+}: {
+  task: Task
+  selected: boolean
+  onSelect: (v: boolean) => void
+  onOpen: () => void
+}) {
+  const toggleStar = useApp((s) => s.toggleStar)
+  const markDone = useApp((s) => s.markDone)
+  const reopen = useApp((s) => s.reopen)
+  const deleteTask = useApp((s) => s.deleteTask)
+  const completed = task.status === 'completed'
+
+  return (
+    <div
+      role="row"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      className={cn(
+        ROW_GRID,
+        'group relative cursor-pointer border-b border-line px-0 py-2.5 pr-3 transition-colors last:border-b-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500',
+        selected ? 'bg-brand-50' : task.isNew ? 'bg-brand-50/40 hover:bg-brand-50/70' : 'hover:bg-surface',
+      )}
+    >
+      {(task.isNew || selected) && <span className="absolute inset-y-0 left-0 w-0.5 bg-brand-600" aria-hidden />}
+      <div className="flex justify-center">
+        <Checkbox checked={selected} onChange={onSelect} label={`Select ${task.title}`} />
+      </div>
+      <button
+        type="button"
+        aria-label={task.starred ? 'Unstar' : 'Star'}
+        aria-pressed={task.starred}
+        onClick={(e) => {
+          e.stopPropagation()
+          toggleStar(task.id)
+        }}
+        className="flex size-7 items-center justify-center rounded hover:bg-black/5"
+      >
+        <Star className={cn('size-4', task.starred ? 'fill-amber-400 text-amber-500' : 'text-ink-400')} />
+      </button>
+
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          {task.isNew && task.fromScan && !completed && <span className="text-xs font-semibold text-brand-600">NEW</span>}
+          <span className={cn('truncate text-sm font-medium', completed ? 'text-ink-500 line-through decoration-ink-300' : 'text-ink-900')}>
+            {task.title}
+          </span>
+        </div>
+        <RowMeta task={task} />
+      </div>
+
+      <DeadlineCell task={task} />
+      <div>
+        <RequesterAvatar task={task} />
+      </div>
+
+      <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+        {completed ? (
+          <Button size="sm" onClick={() => reopen(task.id)} icon={<RotateCcw className="size-3.5" />}>
+            Reopen
+          </Button>
+        ) : (
+          <>
+            <AgentButton task={task} className="w-[150px]" />
+            <IconButton label="Mark as done" tone="bordered" onClick={() => markDone(task.id)}>
+              <Check className="size-4" />
+            </IconButton>
+          </>
+        )}
+        <IconButton label="Delete task" tone="danger" onClick={() => deleteTask(task.id)}>
+          <Trash2 className="size-4" />
+        </IconButton>
+      </div>
+    </div>
+  )
+}

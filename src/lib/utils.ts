@@ -1,0 +1,11 @@
+import clsx, { type ClassValue } from 'clsx'
+
+export function cn(...inputs: ClassValue[]) {
+  return clsx(inputs)
+}
+
+let counter = 0
+export function uid(prefix = 'id'): string {
+  counter += 1
+  return `${prefix}-${Date.now().toString(36)}-${counter}-${Math.random().toString(36).slice(2, 6)}`
+}

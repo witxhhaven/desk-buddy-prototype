@@ -1,0 +1,51 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Desk brand purple, sampled from the wireframes */
+  --color-brand-50: #f3f0ff;
+  --color-brand-100: #e9e4ff;
+  --color-brand-200: #d4cbff;
+  --color-brand-300: #b3a3ff;
+  --color-brand-400: #8a6fff;
+  --color-brand-500: #6a45f5;
+  --color-brand-600: #4f2bd9;
+  --color-brand-700: #4021b5;
+  --color-brand-800: #341c92;
+
+  --color-ink-900: #1f1f24;
+  --color-ink-700: #3d3d45;
+  --color-ink-500: #6b6b76;
+  --color-ink-400: #8e8e99;
+  --color-ink-300: #b9b9c2;
+
+  --color-line: #e6e6ea;
+  --color-surface: #f7f7f8;
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-slide-in: slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop-in: pop-in 160ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes pop-in {
+  from { transform: translateY(4px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+html, body, #root {
+  height: 100%;
+}
+body {
+  @apply bg-white text-ink-900 antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
