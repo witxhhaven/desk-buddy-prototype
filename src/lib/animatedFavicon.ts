@@ -3,7 +3,8 @@
  * so the tab icon is swapped between frames from script: the bot blinks and its antenna wiggles.
  * Filled purple head with white eyes.
  */
-const COLOR = '#4f2bd9'
+// Purple on the published site, grey on the local dev server, so the two tabs are easy to tell apart.
+const COLOR = import.meta.env.DEV ? '#6b7280' : '#4f2bd9'
 
 const frame = (eyes: string, antenna: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${COLOR}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
