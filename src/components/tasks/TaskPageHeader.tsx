@@ -1,27 +1,11 @@
 import { CalendarDays, List, MoreVertical, Plus, Settings } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SCAN_SCHEDULES } from '../../data/sources'
-import { formatTime, now } from '../../lib/time'
+import { now } from '../../lib/time'
 import { useApp } from '../../store/appStore'
 import { Button, IconButton } from '../ui/Button'
 import { MenuItem, Popover } from '../ui/Popover'
 import { Spinner } from '../ui/Spinner'
-
-/** Next scheduled scan after the last one, based on the chosen schedule. */
-function nextScan(last: number, schedule: string): string {
-  const d = new Date(last)
-  if (schedule === '1h' || schedule === '2h') {
-    d.setTime(last + (schedule === '1h' ? 1 : 2) * 3_600_000)
-    return formatTime(d.getTime())
-  }
-  const slots = schedule === '3x' ? [[8, 30], [13, 0], [17, 0]] : [[8, 30]]
-  for (const [h, m] of slots) {
-    const s = new Date(last)
-    s.setHours(h, m, 0, 0)
-    if (s.getTime() > last) return formatTime(s.getTime())
-  }
-  return 'tomorrow 8:30am'
-}
 
 export function ScanStatus() {
   const scan = useApp((s) => s.scan)
@@ -48,7 +32,8 @@ export function ScanStatus() {
       title={`${SCAN_SCHEDULES.find((s) => s.id === schedule)?.label}${mins < 1 ? ' · just now' : ''}`}
     >
       <span className={`size-2 rounded-full ${expired ? 'bg-amber-500' : 'bg-green-600'}`} />
-      Last scan {formatTime(scan.lastScanAt)} · next {nextScan(scan.lastScanAt, schedule)}
+      {/* Prototype: always shows this morning's scheduled scan, even after Scan now. */}
+      Last scan 8:30am
     </span>
   )
 }
