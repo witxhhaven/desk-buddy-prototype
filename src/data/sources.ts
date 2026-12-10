@@ -37,10 +37,10 @@ export const SOURCE_LABEL: Record<SourceId, string> = {
 }
 
 export const SCAN_SCHEDULES = [
-  { id: '1h', label: 'Every hour, 8am–7pm' },
-  { id: '2h', label: 'Every 2 hours, 8am–7pm' },
-  { id: '3x', label: '3 times a day (8:30am, 1pm, 5pm)' },
-  { id: '1x', label: 'Once a day (8:30am)' },
+  { id: '1h', label: 'Every hour, 8:00am–7:00pm' },
+  { id: '2h', label: 'Every 2 hours, 8:00am–7:00pm' },
+  { id: '3x', label: '3 times a day (8:00am, 1:00pm, 5:00pm)' },
+  { id: '1x', label: 'Once a day (8:00am)' },
 ] as const
 
 export type ScanScheduleId = (typeof SCAN_SCHEDULES)[number]['id']

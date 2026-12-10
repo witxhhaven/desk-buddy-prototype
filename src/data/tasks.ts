@@ -263,7 +263,7 @@ export function initialTasks(): Task[] {
       deadline: DUE.T042,
       deadlineInferred: `by ${weekday(DUE.T042)}`,
       requestedAt: atWork(-1, 17, 47),
-      foundAt: atWork(0, 8, 30),
+      foundAt: atWork(0, 8, 0),
       tag: 'HR',
       context: `“Can you send Q4 headcount for the SupportGo team by squad by ${byWhen(DUE.T042)}?”`,
       isNew: true,
@@ -332,7 +332,7 @@ export function initialTasks(): Task[] {
       requesterId: 'daniel',
       deadline: DUE.T033,
       requestedAt: atWork(-5, 14, 0),
-      foundAt: atWork(-4, 8, 30),
+      foundAt: atWork(-4, 8, 0),
       tag: 'Product',
       context: '“Alvin to list the top risks for the January launch, including the login issue.”',
       verb: 'sent the steering meeting notes in',
@@ -362,7 +362,7 @@ export function initialTasks(): Task[] {
       deadline: DUE.T046,
       deadlineInferred: `by ${weekday(DUE.T046)}`,
       requestedAt: atWork(-1, 16, 20),
-      foundAt: atWork(0, 8, 30), // this morning's scan
+      foundAt: atWork(0, 8, 0), // this morning's scan
       attachments: ['Eligibility_checker_user_stories.docx'],
       tag: 'Product',
       context: `“Can you confirm the acceptance criteria for the eligibility checker before sprint planning ${byWhen(DUE.T046)}?”`,

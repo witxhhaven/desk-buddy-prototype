@@ -262,7 +262,7 @@ function nextTaskId(tasks: Task[]): string {
 }
 
 /** Bump SEED_VERSION when the mock tasks change, so saved demos pick up the new data. */
-const SEED_VERSION = 9
+const SEED_VERSION = 10
 const seedStamp = () => `${isoDay(0)}#${SEED_VERSION}`
 
 function freshState() {
@@ -274,7 +274,7 @@ function freshState() {
     schedule: '3x' as ScanScheduleId,
     tasks: initialTasks(),
     chats: [] as Chat[],
-    scan: { lastScanAt: at(0, 8, 30), scanningSince: null, poolUsed: [] as string[], mergedDuplicate: false },
+    scan: { lastScanAt: at(0, 8, 0), scanningSince: null, poolUsed: [] as string[], mergedDuplicate: false },
     speed: 1,
     simulateLoading: true,
     taskView: 'list' as 'list' | 'day',
@@ -648,7 +648,7 @@ export const useApp = create<AppState>()(
         set((s) => {
           if (needsFetchDone) {
             s.onboarding.step = 'done'
-            // The onboarding scan leaves "Last scan 8:30am" as is; only Scan now updates it.
+            // The onboarding scan leaves "Last scan 8am" as is; only Scan now updates it.
           }
           if (needsScanDone) {
             const pool = scanPool().filter((p) => !s.scan.poolUsed.includes(p.id))

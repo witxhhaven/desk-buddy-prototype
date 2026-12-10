@@ -32,7 +32,7 @@ export function ScanStatus() {
       title={`${SCAN_SCHEDULES.find((s) => s.id === schedule)?.label}${mins < 1 ? ' · just now' : ''}`}
     >
       <span className={`size-2 rounded-full ${expired ? 'bg-amber-500' : 'bg-green-600'}`} />
-      {/* Starts at this morning's 8:30am scan; Scan now moves it to the time it finished. */}
+      {/* Starts at this morning's 8am scan; Scan now moves it to the time it finished. */}
       Last scan {formatTime(scan.lastScanAt)}
     </span>
   )
