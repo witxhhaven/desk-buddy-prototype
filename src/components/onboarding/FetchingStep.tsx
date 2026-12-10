@@ -55,9 +55,9 @@ export function FetchingStep({ onSkip }: { onSkip: () => void }) {
         <button
           type="button"
           onClick={onSkip}
-          className="text-xs text-ink-400 underline-offset-2 transition-colors hover:text-ink-700 hover:underline"
+          className="text-[11px] text-ink-300 underline-offset-2 transition-colors hover:text-ink-500 hover:underline"
         >
-          Skip and go to my tasks
+          Skip and go to my tasks (prototype only)
         </button>
       }
       description={`Desk Buddy is scanning the last 7 days of ${joinNames(sources.map((s) => s.shortName))} for asks and deadlines.`}
