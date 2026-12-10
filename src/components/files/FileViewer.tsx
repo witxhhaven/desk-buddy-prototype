@@ -11,6 +11,7 @@ import { Button, IconButton } from '../ui/Button'
 
 type SheetArtifact = Extract<Artifact, { kind: 'spreadsheet' | 'findings' }>
 type DocArtifact = Extract<Artifact, { kind: 'document' }>
+type SlidesArtifact = Extract<Artifact, { kind: 'slides' }>
 
 const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
 const COL_WIDTH = [240, 120, 340, 96, 96, 96, 96]
@@ -44,10 +45,13 @@ function buildSheet(a: SheetArtifact, blank: boolean): Cell[][] {
   const first = headerRow + 1
   const last = headerRow + a.rows.length
   const total = a.rows.reduce((s, r) => s + r.value, 0)
-  grid.push([
-    { display: a.kind === 'spreadsheet' ? a.totalLabel : 'Total', bold: true },
-    { display: blank ? '' : total.toLocaleString(), formula: `=SUM(B${first}:B${last})`, align: 'right', bold: true },
-  ])
+  const totalLabel = a.kind === 'spreadsheet' ? a.totalLabel : 'Total'
+  if (totalLabel) {
+    grid.push([
+      { display: totalLabel, bold: true },
+      { display: blank ? '' : total.toLocaleString(), formula: `=SUM(B${first}:B${last})`, align: 'right', bold: true },
+    ])
+  }
   return grid
 }
 
@@ -191,6 +195,45 @@ function DocView({ artifact }: { artifact: DocArtifact }) {
   )
 }
 
+function SlidesView({ artifact }: { artifact: SlidesArtifact }) {
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-5 border-b border-line bg-[#fbf3ef] px-4 py-2 text-[13px] text-ink-500">
+        {['File', 'Home', 'Insert', 'Design', 'Slide Show', 'View'].map((t, i) => (
+          <span key={t} className={cn(i === 1 && 'font-medium text-orange-700 underline decoration-2 underline-offset-[9px]')}>
+            {t}
+          </span>
+        ))}
+        <span className="ml-auto rounded bg-white px-2 py-0.5 text-xs text-ink-500 ring-1 ring-line">Read-only preview</span>
+      </div>
+      <div className="min-h-0 flex-1 space-y-6 overflow-auto bg-[#e9ebee] px-6 py-8">
+        {artifact.slides.map((s, i) => (
+          <div key={s.title} className="mx-auto w-full max-w-[760px]">
+            <div className="mb-1 text-xs text-ink-500">Slide {i + 1}</div>
+            <div className="relative aspect-video bg-white px-12 py-10 shadow-md">
+              {i === 0 && <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-orange-600">{artifact.heading}</div>}
+              <h2 className={cn('font-semibold text-ink-900', i === 0 ? 'text-[28px]' : 'text-[22px]')}>{s.title}</h2>
+              <ul className="mt-5 list-disc space-y-2 pl-6 text-[16px] leading-relaxed text-ink-700">
+                {s.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+              {s.flagged && (
+                <div className="absolute inset-x-12 bottom-6 flex items-start gap-2 rounded-md border-l-2 border-amber-500 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  <MessageSquareText className="mt-0.5 size-3.5 shrink-0" />
+                  <span>
+                    <span className="font-semibold">Desk:</span> {s.flagged}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const STATUS_TONE = {
   amber: 'bg-amber-50 text-amber-800 ring-amber-200',
   green: 'bg-green-50 text-green-700 ring-green-200',
@@ -253,10 +296,16 @@ export function FileViewer({ file, onClose }: { file: TaskFile; onClose: () => v
           </div>
         </header>
         <div className="min-h-0 flex-1">
-          {artifact.kind === 'document' ? <DocView artifact={artifact} /> : <SheetView artifact={artifact} blank={file.blank} />}
+          {artifact.kind === 'document' ? (
+            <DocView artifact={artifact} />
+          ) : artifact.kind === 'slides' ? (
+            <SlidesView artifact={artifact} />
+          ) : (
+            <SheetView artifact={artifact} blank={file.blank} />
+          )}
         </div>
         <footer className="border-t border-line px-5 py-2 text-[11px] text-ink-400">
-          Prototype preview · Download saves a {artifact.kind === 'document' ? 'Word (.doc)' : 'CSV'} copy of this file
+          Prototype preview · Download saves {artifact.kind === 'document' ? 'a Word (.doc) copy of this file' : artifact.kind === 'slides' ? 'a slide-by-slide outline (.doc)' : 'a CSV copy of this file'}
         </footer>
       </div>
     </div>,

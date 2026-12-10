@@ -1,5 +1,6 @@
 import { getFlow, getReply, getReviewedArtifact } from '../data/flows'
 import { getPerson } from '../data/people'
+import { SOURCE_FILES } from '../data/sourceFiles'
 import type { Artifact, Task } from '../types'
 import { formatStamp } from './time'
 
@@ -30,7 +31,7 @@ const HAS_FILE_STATES = new Set(['review_artifact', 'drafting', 'review_reply', 
 
 function deskVerb(a: Artifact) {
   if (a.kind === 'findings') return 'Compiled by Desk'
-  if (a.kind === 'document') return 'Drafted by Desk'
+  if (a.kind === 'document' || a.kind === 'slides') return 'Drafted by Desk'
   return 'Filled in by Desk'
 }
 
@@ -43,8 +44,13 @@ export function taskFiles(task: Task): TaskFile[] {
   if (source?.kind === 'source_message') {
     const who = getPerson(source.personId).shortName
     for (const name of source.attachments ?? []) {
+      const preset = flow.sourceFiles?.[name] ?? SOURCE_FILES[name]
+      if (preset) {
+        files.push({ id: `src-${name}`, name, artifact: preset, origin: 'source', blank: false, meta: `From ${who}'s ${SOURCE_NOUN[source.source] ?? 'message'} · original` })
+        continue
+      }
       // Only spreadsheets share the flow's structure; other attachments (transcripts, drafts) have no preview.
-      if (flow.artifact.kind !== 'spreadsheet' || !/\.xlsx?$/i.test(name)) continue
+      if (flow.replyOnly || flow.artifact.kind !== 'spreadsheet' || !/\.xlsx?$/i.test(name)) continue
       const blank = /template/i.test(name)
       files.push({
         id: `src-${name}`,
@@ -58,7 +64,7 @@ export function taskFiles(task: Task): TaskFile[] {
   }
 
   const a = task.agent
-  if (HAS_FILE_STATES.has(a.state)) {
+  if (!flow.replyOnly && HAS_FILE_STATES.has(a.state)) {
     const artifact = getReviewedArtifact(task, flow)
     let status: TaskFile['status']
     if (a.state === 'review_artifact' || (flow.singleReview && a.state !== 'done')) status = { tone: 'amber', text: 'Draft · needs your review' }

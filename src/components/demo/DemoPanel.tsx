@@ -1,5 +1,5 @@
 import { FlaskConical, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useApp } from '../../store/appStore'
 import type { AgentState } from '../../types'
@@ -57,6 +57,22 @@ export function DemoPanel() {
   const [confirmReset, setConfirmReset] = useState(false)
   const navigate = useNavigate()
   const s = useApp()
+  const root = useRef<HTMLDivElement>(null)
+
+  // Click anywhere outside the panel (or press Escape) to dismiss it.
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
 
   const jump = (state: AgentState) => {
     if (s.onboarding.step !== 'done') s.skipOnboarding()
@@ -65,7 +81,7 @@ export function DemoPanel() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-[70] flex flex-col items-start gap-2">
+    <div ref={root} className="fixed bottom-4 left-4 z-[70] flex flex-col items-start gap-2">
       {open && (
         <div className="w-[340px] animate-pop-in overflow-hidden rounded-xl bg-ink-900 text-white shadow-2xl">
           <div className="flex items-center justify-between px-4 py-3">
@@ -173,10 +189,11 @@ export function DemoPanel() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full bg-ink-900 px-3.5 py-2 text-xs font-medium text-white shadow-lg hover:bg-ink-700"
+        aria-label="Prototype controls"
+        title="Prototype controls"
+        className="flex size-9 items-center justify-center rounded-full bg-ink-900 text-white shadow-lg hover:bg-ink-700"
       >
-        <FlaskConical className="size-3.5" />
-        Prototype
+        <FlaskConical className="size-4" />
       </button>
     </div>
   )

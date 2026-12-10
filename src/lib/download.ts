@@ -22,11 +22,12 @@ const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 
 /**
  * Prototype download: spreadsheets and findings become a real CSV (opens in Excel),
- * documents become a Word-readable .doc built from HTML. Returns the saved file name.
+ * documents and slide decks become a Word-readable .doc built from HTML (a deck as a slide-by-slide outline). Returns the saved file name.
  */
 export function downloadArtifact(artifact: Artifact, blank = false): string {
-  if (artifact.kind === 'document') {
-    const body = artifact.sections
+  if (artifact.kind === 'document' || artifact.kind === 'slides') {
+    const parts = artifact.kind === 'document' ? artifact.sections : artifact.slides.map((s, i) => ({ ...s, title: `Slide ${i + 1}: ${s.title}` }))
+    const body = parts
       .map((s) => `<h2>${escapeHtml(s.title)}</h2><ul>${s.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`)
       .join('')
     const html = `<html><head><meta charset="utf-8"><title>${escapeHtml(artifact.heading)}</title></head><body style="font-family:Calibri,Arial,sans-serif"><h1>${escapeHtml(artifact.heading)}</h1>${body}</body></html>`
@@ -42,9 +43,10 @@ export function downloadArtifact(artifact: Artifact, blank = false): string {
   }
   lines.push(artifact.columns.map(csvCell).join(','))
   for (const r of artifact.rows) lines.push([r.label, blank ? '' : r.value, blank ? '' : (r.note ?? '')].map(csvCell).join(','))
-  if (!blank) {
+  const totalLabel = artifact.kind === 'spreadsheet' ? artifact.totalLabel : 'Total'
+  if (!blank && totalLabel) {
     const total = artifact.rows.reduce((sum, r) => sum + r.value, 0)
-    lines.push([artifact.kind === 'spreadsheet' ? artifact.totalLabel : 'Total', total, ''].map(csvCell).join(','))
+    lines.push([totalLabel, total, ''].map(csvCell).join(','))
   }
   const name = `${baseName(artifact.fileName)}.csv`
   save(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), name)

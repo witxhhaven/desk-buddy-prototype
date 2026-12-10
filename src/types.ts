@@ -134,7 +134,8 @@ export type Artifact =
       openLabel: string
       columns: [string, string, string]
       rows: { label: string; value: number; note?: string; flagged?: boolean }[]
-      totalLabel: string
+      /** Omit for sheets where a sum makes no sense (e.g. risk ratings). */
+      totalLabel?: string
     }
   | {
       kind: 'document'
@@ -142,6 +143,13 @@ export type Artifact =
       openLabel: string
       heading: string
       sections: { title: string; bullets: string[]; flagged?: string }[]
+    }
+  | {
+      kind: 'slides'
+      fileName: string
+      openLabel: string
+      heading: string
+      slides: { title: string; bullets: string[]; flagged?: string }[]
     }
   | {
       kind: 'findings'
@@ -188,4 +196,8 @@ export interface AgentFlow {
   /** Figma "For UT" flow (UT-06 → UT-07 → UT-12 → UT-12a): no separate review of the file. Desk fills it,
    *  drafts the reply with it attached, and you review once. Changes asked in chat apply `revision`. */
   singleReview?: boolean
+  /** No file at all: Desk only drafts a reply for you to review (approvals, confirmations, nominations). */
+  replyOnly?: boolean
+  /** Previews for files attached to the original ask, by file name (e.g. a complaints export). */
+  sourceFiles?: Record<string, Artifact>
 }

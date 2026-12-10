@@ -56,10 +56,11 @@ function TitleBlock({ task }: { task: Task }) {
 /** Opening a task clears its NEW / unread highlight in the list and day view. */
 function useMarkSeen(task: Task) {
   const markSeen = useApp((s) => s.markSeen)
-  const isNew = task.isNew
+  const id = task.id
+  // Only when a task is opened, not whenever isNew changes: a demo reset while the drawer is open must keep the highlight.
   useEffect(() => {
-    if (isNew) markSeen(task.id)
-  }, [isNew, task.id, markSeen])
+    if (useApp.getState().tasks.find((t) => t.id === id)?.isNew) markSeen(id)
+  }, [id, markSeen])
 }
 
 /** True once the element above the sticky bar has scrolled out of view. */

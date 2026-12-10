@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { immer } from 'zustand/middleware/immer'
-import type { AgentState, Chat, ChatMessage, Source, Task } from '../types'
+import type { AgentFlow, AgentState, Chat, ChatMessage, Source, Task } from '../types'
 import { DEFAULT_INSTRUCTIONS, INITIAL_SOURCES, type ScanScheduleId } from '../data/sources'
 import { idleAgent, initialTasks, scanPool, seedTask } from '../data/tasks'
 import { getFlow, getReply } from '../data/flows'
@@ -164,7 +164,9 @@ function flagForReview(s: Draft, task: Task, what: string) {
   pendingReviews.push({ taskId: task.id, chatId: chat.id, what })
 }
 
-/** Single-review flows skip the file check: the file counts as approved and Desk goes on to draft the reply. */
+const skipsFileReview = (flow: AgentFlow) => Boolean(flow.singleReview || flow.replyOnly)
+
+/** Single-review and reply-only flows skip the file check: the file counts as approved and Desk goes on to draft the reply. */
 function skipArtifactReview(task: Task) {
   const t = now()
   task.agent.artifactApprovedAt = t
@@ -629,7 +631,7 @@ export const useApp = create<AppState>()(
             const e = elapsed(task.agent.phaseStartedAt)
             if (task.agent.state === 'working') {
               if (e >= TIMING.step1 + TIMING.step2) {
-                if (getFlow(task).singleReview) skipArtifactReview(task)
+                if (skipsFileReview(getFlow(task))) skipArtifactReview(task)
                 else toReviewArtifact(s, task)
               }
               else if (e >= TIMING.step1 && task.agent.step === 0) {
@@ -697,7 +699,7 @@ export const useApp = create<AppState>()(
             live.agent.phaseStartedAt = now() - TIMING.step1 / s.speed
             return
           }
-          if (getFlow(live).singleReview) {
+          if (skipsFileReview(getFlow(live))) {
             skipArtifactReview(live)
             if (target === 'review_artifact' || target === 'drafting') return
           } else {

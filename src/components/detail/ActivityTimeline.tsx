@@ -136,7 +136,12 @@ function ItemView({ item, task, last }: { item: ActivityItem; task: Task; last: 
 }
 
 export function ActivityTimeline({ task, newestFirst }: { task: Task; newestFirst: boolean }) {
-  const items = [...task.activity].sort((a, b) => (newestFirst ? b.at - a.at : a.at - b.at))
+  // Same timestamp: the person's original message always counts as earlier than what Desk did with it.
+  const rank = (x: { kind: string }) => (x.kind === 'source_message' ? 0 : 1)
+  const items = [...task.activity].sort((a, b) => {
+    const d = a.at - b.at || rank(a) - rank(b)
+    return newestFirst ? -d : d
+  })
   const showSuggestion =
     task.status === 'todo' && task.createdBy === 'desk' && task.agent.state === 'idle' && !task.suggestionDismissed
 

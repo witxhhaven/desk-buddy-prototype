@@ -1,4 +1,3 @@
-import { Eye } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/utils'
 import type { Chip as ChipT, SourceId } from '../../types'
@@ -57,13 +56,12 @@ export function FileChip({
         }}
         title={`Preview ${name}`}
         className={cn(
-          'group/file inline-flex items-center gap-1.5 rounded bg-white px-2 py-0.5 text-xs text-ink-700 ring-1 ring-line ring-inset transition-colors hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200',
+          'group/file inline-flex items-center gap-1.5 rounded bg-white px-2 py-0.5 text-xs text-ink-700 ring-1 ring-line ring-inset transition-colors hover:bg-brand-50 hover:text-brand-700 hover:underline hover:ring-brand-200',
           className,
         )}
       >
         {name}
         {suffix && <span className="text-ink-500">· {suffix}</span>}
-        <Eye className="size-3 text-ink-400 group-hover/file:text-brand-600" aria-hidden />
       </button>
     )
   }

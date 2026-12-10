@@ -31,7 +31,7 @@ const revisedArtifact: Artifact = {
 export const yearEndLunchFlow: AgentFlow = {
   suggestion: 'the team headcount list and your reply to Sarah',
   prompt:
-    'Help me complete my task T045 "Send team headcount for year-end lunch", due Fri 5 Dec.\n\nSarah asked on Teams how many from our team are coming to the year-end lunch on 19 Dec. Put together a name list from the lunch poll replies and the team calendar, with dietary needs, then draft a reply to Sarah with the list attached.\n\nDon\'t send anything until I\'ve reviewed it.',
+    'Help me complete my task T045 "Send squad headcount for year-end lunch", due Fri 5 Dec.\n\nSarah asked on Teams how many from our squad are coming to the year-end lunch on 19 Dec. Put together a name list from the lunch poll replies and the team calendar, with dietary needs, then draft a reply to Sarah with the list attached.\n\nDon\'t send anything until I\'ve reviewed it.',
   ack: "On it. I'll build the name list first and check it with you before drafting anything to Sarah.",
   steps: [
     {

@@ -1,12 +1,12 @@
-import { ExternalLink, FileSpreadsheet, FileText, Hash } from 'lucide-react'
+import { ExternalLink, FileSpreadsheet, FileText, Hash, Presentation } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { Artifact, RichSummary } from '../../types'
 import { cn } from '../../lib/utils'
 import { FileViewer } from '../files/FileViewer'
 
 export function ArtifactIcon({ artifact, className }: { artifact: Artifact; className?: string }) {
-  const Icon = artifact.kind === 'spreadsheet' ? FileSpreadsheet : artifact.kind === 'document' ? FileText : Hash
-  const tint = artifact.kind === 'spreadsheet' ? 'text-green-700' : artifact.kind === 'document' ? 'text-sky-700' : 'text-fuchsia-700'
+  const Icon = { spreadsheet: FileSpreadsheet, document: FileText, slides: Presentation, findings: Hash }[artifact.kind]
+  const tint = { spreadsheet: 'text-green-700', document: 'text-sky-700', slides: 'text-orange-600', findings: 'text-fuchsia-700' }[artifact.kind]
   return <Icon className={cn('size-4', tint, className)} aria-hidden />
 }
 
@@ -60,13 +60,13 @@ function NumberTable({
 export function ArtifactPreview({ artifact }: { artifact: Artifact }) {
   const [viewing, setViewing] = useState(false)
   const close = useCallback(() => setViewing(false), [])
-  const verb = artifact.kind === 'findings' ? 'Compiled by Desk' : artifact.kind === 'document' ? 'Drafted by Desk' : 'Filled in by Desk'
+  const verb = artifact.kind === 'findings' ? 'Compiled by Desk' : artifact.kind === 'spreadsheet' ? 'Filled in by Desk' : 'Drafted by Desk'
   return (
     <div className="rounded-xl border border-line bg-white p-4">
       <div className="mb-3 flex items-center gap-2">
         <ArtifactIcon artifact={artifact} />
         <span className="text-[13px] font-medium">{artifact.fileName}</span>
-        <span className="text-xs text-ink-400">· {artifact.kind === 'findings' ? 'compiled by Desk' : 'filled by Desk'}</span>
+        <span className="text-xs text-ink-400">· {verb.toLowerCase()}</span>
         <button
           type="button"
           onClick={() => setViewing(true)}
@@ -96,6 +96,22 @@ export function ArtifactPreview({ artifact }: { artifact: Artifact }) {
           </div>
           <NumberTable columns={artifact.columns} rows={artifact.rows} totalLabel="Total" />
         </>
+      )}
+
+      {artifact.kind === 'slides' && (
+        <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto">
+          {artifact.slides.map((s, i) => (
+            <div key={s.title} className={cn('aspect-video overflow-hidden rounded-md border p-3', s.flagged ? 'border-amber-300 bg-amber-50' : 'border-line bg-white')}>
+              <div className="text-[10px] text-ink-400">{i + 1}</div>
+              <div className="text-[12px] font-semibold leading-snug text-ink-900">{s.title}</div>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] leading-snug text-ink-700">
+                {s.bullets.slice(0, 3).map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       )}
 
       {artifact.kind === 'document' && (

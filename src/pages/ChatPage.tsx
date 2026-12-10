@@ -25,11 +25,10 @@ export function ChatPage() {
     if (chatId && unread) markChatRead(chatId)
   }, [chatId, unread, markChatRead])
   const markSeen = useApp((s) => s.markSeen)
-  const taskIsNew = task?.isNew
   const taskId = task?.id
   useEffect(() => {
-    if (taskId && taskIsNew) markSeen(taskId)
-  }, [taskId, taskIsNew, markSeen])
+    if (taskId && useApp.getState().tasks.find((t) => t.id === taskId)?.isNew) markSeen(taskId)
+  }, [taskId, markSeen])
 
   if (!chat) return <Navigate to="/tasks" replace />
 

@@ -69,7 +69,7 @@ export const INSTRUCTION_EXAMPLES = [
 ]
 
 export const DEFAULT_INSTRUCTIONS =
-  "Look out for direct asks from my director and HR, anything with a deadline, and requests in #ops-leads.\n\nIgnore newsletters, emails where I'm only CC'd, auto-replies and the #random channel."
+  "Look out for direct asks from my director and HR, anything with a deadline, and requests in #supportgo-ops.\n\nIgnore newsletters, emails where I'm only CC'd, auto-replies and the #random channel."
 
 /** Items the last scan skipped because of the instructions (Scan settings → See skipped items). */
 export const SKIPPED_ITEMS = [
