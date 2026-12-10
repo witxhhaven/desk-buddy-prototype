@@ -5,6 +5,7 @@ import { HASH_ROUTER } from './lib/nav'
 import { AppShell } from './components/layout/AppShell'
 import { setNavigator } from './lib/nav'
 import { ChatPage } from './pages/ChatPage'
+import { HomePage } from './pages/HomePage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { TaskFullPage } from './pages/TaskFullPage'
 import { TasksPage } from './pages/TasksPage'
@@ -25,11 +26,6 @@ function NavigatorBridge() {
   return null
 }
 
-function Home() {
-  const onboarded = useApp((s) => s.onboarding.step === 'done')
-  return <Navigate to={onboarded ? '/tasks' : '/onboarding'} replace />
-}
-
 function Router({ children }: { children: ReactNode }) {
   if (HASH_ROUTER) return <HashRouter>{children}</HashRouter>
   return <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>{children}</BrowserRouter>
@@ -42,12 +38,12 @@ export default function App() {
       <NavigatorBridge />
       <DelayedRoutes>
         <Route element={<AppShell />}>
-          <Route index element={<Home />} />
+          <Route index element={<HomePage />} />
           <Route path="onboarding" element={<OnboardingPage />} />
           <Route path="tasks" element={<TasksPage />} />
           <Route path="tasks/:taskId" element={<TaskFullPage />} />
           <Route path="chat/:chatId" element={<ChatPage />} />
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </DelayedRoutes>
     </Router>

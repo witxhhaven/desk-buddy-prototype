@@ -188,7 +188,7 @@ export function DemoPanel() {
                   onClick={() => {
                     s.resetAll()
                     setConfirmReset(false)
-                    navigate('/onboarding')
+                    navigate('/')
                   }}
                 >
                   Yes, reset

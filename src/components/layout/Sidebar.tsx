@@ -16,6 +16,7 @@ function NavItem({
   trailing,
   disabled,
   muted,
+  end,
 }: {
   icon: ReactNode
   label: ReactNode
@@ -23,6 +24,7 @@ function NavItem({
   trailing?: ReactNode
   disabled?: boolean
   muted?: boolean
+  end?: boolean
 }) {
   const cls = 'flex h-10 items-center gap-3 rounded-lg px-2 text-[15px] transition-colors'
   if (!to || disabled) {
@@ -37,6 +39,7 @@ function NavItem({
   return (
     <NavLink
       to={to}
+      end={end}
       className={({ isActive }) =>
         cn(cls, isActive ? 'bg-brand-100/70 font-medium text-brand-700' : 'text-ink-900 hover:bg-black/[0.03]')
       }
@@ -81,7 +84,7 @@ export function Sidebar() {
       </div>
 
       <nav className="space-y-1 px-3 py-4">
-        <NavItem icon={<MessageSquarePlus className="size-[18px]" />} label="New Chat" disabled />
+        <NavItem icon={<MessageSquarePlus className="size-[18px]" />} label="New Chat" to="/" end />
         <NavItem
           icon={<ListChecks className="size-[18px]" />}
           label="Task"
