@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, Check, PanelRightOpen, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Check, PanelRightOpen, Star, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cn } from '../../lib/utils'
@@ -44,12 +44,27 @@ function DetailActions({ task, onDeleted }: { task: Task; onDeleted: () => void 
 
 function TitleBlock({ task }: { task: Task }) {
   const updateTask = useApp((s) => s.updateTask)
+  const toggleStar = useApp((s) => s.toggleStar)
   return (
-    <EditableText
-      value={task.title}
-      onCommit={(title) => updateTask(task.id, { title })}
-      className="py-0.5 text-2xl leading-snug font-semibold text-ink-900"
-    />
+    <div className="flex items-start gap-1.5">
+      <div className="min-w-0 flex-1">
+        <EditableText
+          value={task.title}
+          onCommit={(title) => updateTask(task.id, { title })}
+          className="py-0.5 text-2xl leading-snug font-semibold text-ink-900"
+        />
+      </div>
+      <button
+        type="button"
+        aria-label={task.starred ? 'Unstar task' : 'Star task'}
+        aria-pressed={!!task.starred}
+        title={task.starred ? 'Unstar' : 'Star'}
+        onClick={() => toggleStar(task.id)}
+        className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-black/5"
+      >
+        <Star className={cn('size-5', task.starred ? 'fill-amber-400 text-amber-500' : 'text-ink-400')} />
+      </button>
+    </div>
   )
 }
 

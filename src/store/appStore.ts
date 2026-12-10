@@ -750,6 +750,14 @@ export const useApp = create<AppState>()(
     {
       name: 'desk-buddy-prototype-v1',
       storage: createJSONStorage(() => localStorage),
+      // Older saves still list sources that onboarding no longer offers; keep only the current ones, with current wording.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<AppState>
+        const sources = p.sources
+          ? INITIAL_SOURCES.map((d) => ({ ...d, status: p.sources!.find((x) => x.id === d.id)?.status ?? d.status }))
+          : current.sources
+        return { ...current, ...p, sources }
+      },
       partialize: (s) => ({
         onboarding: s.onboarding,
         sources: s.sources,

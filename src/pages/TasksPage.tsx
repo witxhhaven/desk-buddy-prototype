@@ -41,6 +41,7 @@ export function TasksPage() {
   const restoreTask = useApp((s) => s.restoreTask)
   const reopen = useApp((s) => s.reopen)
   const view = useApp((s) => s.taskView)
+  const setStarred = useApp((s) => s.setStarred)
 
   const [params, setParams] = useSearchParams()
   const tab: TaskTab = params.get('tab') === 'completed' ? 'completed' : 'mine'
@@ -69,7 +70,6 @@ export function TasksPage() {
     )
 
   const selected = [...selection.ids].filter((id) => list.some((t) => t.id === id))
-  const setStarred = useApp((s) => s.setStarred)
   const selectedAllStarred = selected.length > 0 && list.filter((t) => selection.ids.has(t.id)).every((t) => t.starred)
 
   const bulk = {

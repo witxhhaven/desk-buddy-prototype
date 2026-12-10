@@ -6,7 +6,7 @@ export const INITIAL_SOURCES: Source[] = [
     name: 'M365 Outlook',
     shortName: 'Outlook',
     chipLabel: 'Outlook',
-    description: 'All emails in your outlook',
+    description: 'Emails and calendar meetings',
     status: 'connected',
   },
   {
@@ -23,22 +23,6 @@ export const INITIAL_SOURCES: Source[] = [
     shortName: 'Slack',
     chipLabel: 'Slack',
     description: 'Workspaces you choose',
-    status: 'disconnected',
-  },
-  {
-    id: 'calendar',
-    name: 'Calendar',
-    shortName: 'Calendar',
-    chipLabel: 'Calendar',
-    description: 'Meetings',
-    status: 'disconnected',
-  },
-  {
-    id: 'meeting-notes',
-    name: 'Meeting notes & transcripts',
-    shortName: 'Meeting notes',
-    chipLabel: 'Meeting notes',
-    description: 'Teams transcripts, OneNote',
     status: 'disconnected',
   },
 ]
