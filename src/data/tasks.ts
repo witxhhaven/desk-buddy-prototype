@@ -302,7 +302,7 @@ export function initialTasks(): Task[] {
     }),
     seedTask({
       id: 'T036',
-      title: `Send ${FY} marketing budget spend report to Jason`,
+      title: `Send ${FY} marketing budget spend report`,
       description: `Jason needs a report on how much of the SupportGo marketing budget has been used in ${FY}. Finance has not provided the spend figures yet; Marcus in Finance has the latest numbers.`,
       source: 'outlook',
       requesterId: 'jason',
