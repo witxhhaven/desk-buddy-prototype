@@ -24,7 +24,7 @@ export function SourceChip({ source, className }: { source: SourceId; className?
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded bg-surface px-1.5 py-px text-xs text-ink-500 ring-1 ring-line ring-inset',
+        'inline-flex shrink-0 items-center gap-1 rounded bg-surface px-1.5 py-px text-xs whitespace-nowrap text-ink-500 ring-1 ring-line ring-inset',
         className,
       )}
     >
