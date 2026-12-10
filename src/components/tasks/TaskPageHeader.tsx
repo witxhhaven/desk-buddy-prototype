@@ -28,7 +28,7 @@ export function ScanStatus() {
   const mins = Math.round((now() - scan.lastScanAt) / 60_000)
   return (
     <span
-      className="inline-flex items-center gap-2 text-[13px] text-ink-700"
+      className="hidden items-center gap-2 text-[13px] text-ink-700 sm:inline-flex"
       title={`${SCAN_SCHEDULES.find((s) => s.id === schedule)?.label}${mins < 1 ? ' · just now' : ''}`}
     >
       <span className={`size-2 rounded-full ${expired ? 'bg-amber-500' : 'bg-green-600'}`} />
@@ -46,9 +46,9 @@ export function TaskPageHeader({ onAddTask, onOpenSettings }: { onAddTask: () =>
   const setView = useApp((s) => s.setTaskView)
 
   return (
-    <header className="flex items-center gap-4">
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
       <h1 className="text-[26px] font-semibold">Task</h1>
-      <div className="ml-auto flex items-center gap-3">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
         <ScanStatus />
         <Button onClick={scanNow} disabled={scanning}>
           Scan now

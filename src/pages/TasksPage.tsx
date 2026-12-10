@@ -134,7 +134,7 @@ export function TasksPage() {
   )
 
   return (
-    <div className="px-10 py-7">
+    <div className="px-4 py-5 sm:px-6 lg:px-10 lg:py-7">
       <TaskPageHeader onAddTask={() => setModal('add')} onOpenSettings={() => setModal('settings')} />
       <TaskTabs
         tab={tab}

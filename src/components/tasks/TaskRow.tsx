@@ -12,7 +12,12 @@ import { SourceChip } from '../ui/Chip'
 import { Tooltip } from '../ui/Tooltip'
 import { AgentButton } from './AgentButton'
 
-export const ROW_GRID = 'grid grid-cols-[40px_28px_minmax(0,1fr)_110px_56px_236px] items-center gap-x-2'
+/**
+ * From 1280px: one line per task with Deadline, From and actions columns.
+ * Narrower: deadline, requester and actions drop to a second line under the title.
+ */
+export const ROW_GRID =
+  'grid grid-cols-[40px_28px_minmax(0,1fr)] items-center gap-x-2 xl:grid-cols-[40px_28px_minmax(0,1fr)_110px_56px_236px]'
 
 export function DeadlineCell({ task }: { task: Task }) {
   if (task.status === 'completed' && task.completedAt) {
@@ -120,21 +125,24 @@ export function TaskRow({
       </div>
 
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex items-baseline gap-2 xl:items-center">
           {task.isNew && task.fromScan && !completed && <span className="text-xs font-semibold text-brand-600">NEW</span>}
-          <span className={cn('truncate text-sm font-medium', completed ? 'text-ink-500' : 'text-ink-900')}>
+          {/* Titles wrap on the stacked layout and truncate on the one-line layout. */}
+          <span className={cn('text-sm font-medium xl:truncate', completed ? 'text-ink-500' : 'text-ink-900')}>
             {task.title}
           </span>
         </div>
         <RowMeta task={task} />
       </div>
 
+      {/* A second line under the title on narrow screens; its own columns from 1280px (display: contents). */}
+      <div className="col-start-3 mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 xl:contents">
       <DeadlineCell task={task} />
       <div>
         <RequesterAvatar task={task} />
       </div>
 
-      <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+      <div className="ml-auto flex items-center justify-end gap-2 xl:ml-0" onClick={(e) => e.stopPropagation()}>
         {completed ? (
           <Button size="sm" onClick={() => reopen(task.id)} icon={<RotateCcw className="size-3.5" />}>
             Reopen
@@ -154,6 +162,7 @@ export function TaskRow({
             <Trash2 className="size-4" />
           </IconButton>
         </Tooltip>
+      </div>
       </div>
     </div>
   )

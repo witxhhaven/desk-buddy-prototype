@@ -55,7 +55,7 @@ function NavItem({
   )
 }
 
-export function Sidebar() {
+export function Sidebar({ onClose }: { onClose?: () => void }) {
   const tasks = useApp((s) => s.tasks)
   const chats = useApp((s) => s.chats)
   const onboardingStep = useApp((s) => s.onboarding.step)
@@ -80,7 +80,16 @@ export function Sidebar() {
             <span className="rounded-full border border-ink-300 px-2 py-px text-[9px] font-medium text-ink-500">BETA</span>
           </div>
         </div>
-        <PanelLeft className="size-4 text-ink-400" aria-hidden />
+        {/* Closes the slide-in menu on narrow screens; decorative beside the page. */}
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={onClose}
+          className="flex size-7 items-center justify-center rounded text-ink-400 hover:bg-black/5 lg:pointer-events-none lg:hover:bg-transparent"
+          tabIndex={-1}
+        >
+          <PanelLeft className="size-4" aria-hidden />
+        </button>
       </div>
 
       <nav className="space-y-1 px-3 py-4">

@@ -36,7 +36,7 @@ export function BulkActionBar({
   showAgentActions: boolean
 }) {
   return (
-    <div className="flex animate-fade-in items-center gap-3 rounded-t-lg border-b-2 border-brand-200 bg-brand-100/60 px-4 py-2">
+    <div className="flex animate-fade-in flex-wrap items-center gap-3 rounded-t-lg border-b-2 border-brand-200 bg-brand-100/60 px-4 py-2">
       <span className="text-[13px] font-semibold text-ink-900">{count} selected</span>
       <Button variant="link" size="sm" onClick={onClear}>
         Clear selection
@@ -127,11 +127,11 @@ export function TaskTable({
           </div>
           <span />
           <span>Task</span>
-          <span className="flex items-center gap-1">
+          <span className="hidden items-center gap-1 xl:flex">
             {deadlineLabel} {sortedByDeadline && <ArrowDown className="size-3" />}
           </span>
-          <span>From</span>
-          <span />
+          <span className="hidden xl:block">From</span>
+          <span className="hidden xl:block" />
         </div>
         {tasks.length === 0 ? (
           <div className="px-6 py-14 text-center">{empty}</div>

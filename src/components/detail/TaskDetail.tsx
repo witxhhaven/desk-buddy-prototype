@@ -19,7 +19,7 @@ function DetailActions({ task, onDeleted }: { task: Task; onDeleted: () => void 
   const toggleStar = useApp((s) => s.toggleStar)
   const completed = task.status === 'completed'
   return (
-    <div className="flex items-center justify-end gap-2">
+    <div className="flex flex-wrap items-center justify-end gap-2">
       <Tooltip content={task.starred ? 'Unmark as important' : 'Mark as important'}>
         <IconButton
           label={task.starred ? 'Unmark as important' : 'Mark as important'}
