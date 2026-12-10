@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { PEOPLE, ME_ID } from '../../data/people'
 import { isoDay } from '../../lib/time'
 import { useApp } from '../../store/appStore'
-import { TAGS } from '../../data/sources'
 import { Button } from '../ui/Button'
 import { Label, Select, TextArea, TextInput } from '../ui/Field'
 import { DateField } from '../ui/Calendar'
@@ -16,11 +15,10 @@ export function AddTaskModal({ onClose, onCreated }: { onClose: () => void; onCr
   const [description, setDescription] = useState('')
   const [deadline, setDeadline] = useState('')
   const [requesterId, setRequesterId] = useState(ME_ID)
-  const [tag, setTag] = useState('')
 
   const submit = () => {
     if (!title.trim()) return
-    const id = addTask({ title: title.trim(), description: description.trim(), deadline: deadline || null, requesterId, tag })
+    const id = addTask({ title: title.trim(), description: description.trim(), deadline: deadline || null, requesterId, tag: '' })
     onCreated(id)
   }
 
@@ -56,7 +54,7 @@ export function AddTaskModal({ onClose, onCreated }: { onClose: () => void; onCr
           <Label htmlFor="t-desc">Description (optional)</Label>
           <TextArea id="t-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What needs to be done? Desk uses this if you ask it for help." />
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <Label htmlFor="t-deadline">Deadline</Label>
             <DateField id="t-deadline" min={isoDay(0)} value={deadline} onChange={setDeadline} />
@@ -68,15 +66,6 @@ export function AddTaskModal({ onClose, onCreated }: { onClose: () => void; onCr
                 <option key={p.id} value={p.id}>
                   {p.id === ME_ID ? 'Me' : p.name}
                 </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="t-tag">Tag</Label>
-            <Select id="t-tag" value={tag} onChange={(e) => setTag(e.target.value)}>
-              <option value="">None</option>
-              {TAGS.map((t) => (
-                <option key={t}>{t}</option>
               ))}
             </Select>
           </div>
