@@ -21,7 +21,7 @@ export function Avatar({ initials, size = 'sm', className }: { initials: string;
 export function DeskAvatar({ size = 'sm' }: { size?: keyof typeof SIZES }) {
   return (
     <span className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-2 ring-white', SIZES[size])}>
-      <Sparkle className="size-3.5" aria-hidden />
+      <Sparkle className="size-3 fill-current" aria-hidden />
     </span>
   )
 }

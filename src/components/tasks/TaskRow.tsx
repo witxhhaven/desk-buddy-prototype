@@ -1,7 +1,7 @@
 import { Check, RotateCcw, Star, Trash2 } from 'lucide-react'
 import { getPerson } from '../../data/people'
 import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
-import { deadlineHint, deadlineTone, formatDay, formatTime } from '../../lib/time'
+import { deadlineHint, deadlineTone, formatDate, formatDay, formatTime } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import type { Task } from '../../types'
@@ -16,12 +16,12 @@ export const ROW_GRID = 'grid grid-cols-[40px_28px_minmax(0,1fr)_110px_56px_236p
 
 export function DeadlineCell({ task }: { task: Task }) {
   if (task.status === 'completed' && task.completedAt) {
-    return <span className="text-[13px] text-ink-500">{formatDay(task.completedAt)}</span>
+    return <span className="text-[13px] text-ink-500">{formatDate(task.completedAt)}</span>
   }
   const tone = deadlineTone(task.deadline)
   const label = (
-    <span tabIndex={task.deadline ? 0 : undefined} className={cn('rounded text-[13px] whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-brand-500', DEADLINE_TONE_CLASS[tone])}>
-      {task.deadline ? formatDay(task.deadline) : 'No date'}
+    <span tabIndex={task.deadline ? 0 : undefined} className={cn('rounded text-[13px] font-medium whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-brand-500', DEADLINE_TONE_CLASS[tone])}>
+      {task.deadline ? formatDate(task.deadline) : 'No date'}
     </span>
   )
   if (!task.deadline) return label
@@ -102,18 +102,22 @@ export function TaskRow({
       <div className="flex justify-center">
         <Checkbox checked={selected} onChange={onSelect} label={`Select ${task.title}`} />
       </div>
-      <button
-        type="button"
-        aria-label={task.starred ? 'Unstar' : 'Star'}
-        aria-pressed={task.starred}
-        onClick={(e) => {
-          e.stopPropagation()
-          toggleStar(task.id)
-        }}
-        className="flex size-7 items-center justify-center rounded hover:bg-black/5"
-      >
-        <Star className={cn('size-4', task.starred ? 'fill-amber-400 text-amber-500' : 'text-ink-400')} />
-      </button>
+      <div className="flex justify-center">
+        <Tooltip content={task.starred ? 'Unmark as important' : 'Mark as important'}>
+          <button
+            type="button"
+            aria-label={task.starred ? 'Unmark as important' : 'Mark as important'}
+            aria-pressed={task.starred}
+            onClick={(e) => {
+              e.stopPropagation()
+              toggleStar(task.id)
+            }}
+            className="flex size-7 items-center justify-center rounded hover:bg-black/5"
+          >
+            <Star className={cn('size-4', task.starred ? 'fill-amber-400 text-amber-500' : 'text-ink-400')} />
+          </button>
+        </Tooltip>
+      </div>
 
       <div className="min-w-0">
         <div className="flex items-center gap-2">

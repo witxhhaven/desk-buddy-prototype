@@ -9,6 +9,7 @@ import { Button, IconButton } from '../ui/Button'
 import { ActivitySection } from './ActivitySection'
 import { DetailsCard } from './DetailsCard'
 import { FilesCard } from './FilesCard'
+import { Tooltip } from '../ui/Tooltip'
 import { EditableText } from './Editable'
 
 function DetailActions({ task, onDeleted }: { task: Task; onDeleted: () => void }) {
@@ -19,9 +20,16 @@ function DetailActions({ task, onDeleted }: { task: Task; onDeleted: () => void 
   const completed = task.status === 'completed'
   return (
     <div className="flex items-center justify-end gap-2">
-      <IconButton label={task.starred ? 'Unstar task' : 'Star task'} aria-pressed={!!task.starred} onClick={() => toggleStar(task.id)}>
-        <Star className={cn('size-4', task.starred ? 'fill-amber-400 text-amber-500' : 'text-ink-400')} />
-      </IconButton>
+      <Tooltip content={task.starred ? 'Unmark as important' : 'Mark as important'}>
+        <IconButton
+          label={task.starred ? 'Unmark as important' : 'Mark as important'}
+          title=""
+          aria-pressed={!!task.starred}
+          onClick={() => toggleStar(task.id)}
+        >
+          <Star className={cn('size-4', task.starred ? 'fill-amber-400 text-amber-500' : 'text-ink-400')} />
+        </IconButton>
+      </Tooltip>
       <AgentButton task={task} />
       {completed ? (
         <Button variant="success" icon={<Check className="size-4" />} onClick={() => reopen(task.id)} title="Click to reopen">

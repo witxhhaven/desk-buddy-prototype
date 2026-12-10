@@ -1,4 +1,4 @@
-import { Sparkle, X } from 'lucide-react'
+import { Sparkles, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { getFlow, getReply } from '../../data/flows'
 import { agentUi } from '../../lib/agentStatus'
@@ -119,15 +119,15 @@ export function AgentActivityBody({ task }: { task: Task }) {
   }
 }
 
-/** Dismissible "Desk Agent can help with …" banner on agent-found tasks (UT-06). */
+/** Dismissible "Desk Buddy can help with …" banner on agent-found tasks (UT-06). */
 export function SuggestionBanner({ task }: { task: Task }) {
   const ask = useApp((s) => s.askDeskBuddy)
   const dismiss = useApp((s) => s.dismissSuggestion)
   const flow = getFlow(task)
   return (
     <div className="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3">
-      <Sparkle className="size-4 shrink-0 fill-brand-600 text-brand-600" />
-      <p className="flex-1 text-[13px] text-brand-800">Desk Agent can help with {flow.suggestion}</p>
+      <Sparkles className="size-4 shrink-0 text-brand-600" />
+      <p className="flex-1 text-[13px] text-brand-800">Desk Buddy can help with {flow.suggestion}</p>
       <button
         type="button"
         className="text-[13px] font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800"

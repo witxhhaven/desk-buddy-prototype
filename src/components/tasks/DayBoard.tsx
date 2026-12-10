@@ -1,7 +1,7 @@
 import { CalendarX2, Check, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ExternalLink, MoreVertical, Star, Trash2 } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
 import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
-import { deadlineTone, formatDay, formatTime, isoDay, toIso } from '../../lib/time'
+import { deadlineTone, formatDate, formatDay, formatTime, isoDay, toIso } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import { toast } from '../../store/toastStore'
@@ -78,7 +78,7 @@ function DayCard({
           <div className="line-clamp-2 text-[13px] leading-snug font-medium text-ink-900">{task.title}</div>
           {task.deadline && (
             <div className={cn('mt-0.5 text-[11px]', DEADLINE_TONE_CLASS[deadlineTone(task.deadline)])}>
-              {overdue || deadlineTone(task.deadline) === 'overdue' ? 'Overdue' : 'Due'} · {formatDay(task.deadline)}
+              {overdue || deadlineTone(task.deadline) === 'overdue' ? 'Overdue' : 'Due'} · {formatDate(task.deadline)}
             </div>
           )}
         </div>
@@ -383,7 +383,7 @@ export function DayBoard({
                       {colLabel(iso)}
                       {isToday && ' · Today'}
                     </span>
-                    {n > 0 && <span className="text-xs text-ink-500">{n}</span>}
+                    {n > 0 && <span className="ml-auto text-xs text-ink-500">{n}</span>}
                   </>
                 }
               >
@@ -486,7 +486,7 @@ export function CompletedDayBoard({ tasks, onOpen }: { tasks: Task[]; onOpen: (i
                   {colLabel(iso)}
                   {isToday && ' · Today'}
                 </span>
-                {done.length > 0 && <span className="text-xs text-ink-500">{done.length}</span>}
+                {done.length > 0 && <span className="ml-auto text-xs text-ink-500">{done.length}</span>}
               </div>
               <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-1 pb-1">
                 {done.map((t) => (

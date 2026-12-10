@@ -122,6 +122,11 @@ export function formatDay(input: string | number): string {
   return `${WEEKDAY[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`
 }
 
+/** "Fri, 11 Dec": deadlines and completion dates in the task list, day board and details. */
+export function formatDate(input: string | number): string {
+  return formatDay(input).replace(' ', ', ')
+}
+
 /** "9:12am" */
 export function formatTime(ts: number): string {
   const d = new Date(ts)

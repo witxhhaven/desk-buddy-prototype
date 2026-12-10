@@ -176,7 +176,7 @@ export interface RichSummary {
 }
 
 export interface AgentFlow {
-  /** Shown in the activity suggestion banner: "Desk Agent can help with …" */
+  /** Shown in the activity suggestion banner: "Desk Buddy can help with …" */
   suggestion: string
   prompt: string
   ack: string

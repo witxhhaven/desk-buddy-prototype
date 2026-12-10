@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { getPerson, PEOPLE } from '../../data/people'
-import { formatDay, formatDayTime } from '../../lib/time'
+import { formatDate, formatDay, formatDayTime } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import type { Task } from '../../types'
@@ -43,7 +43,7 @@ export function DetailsCard({ task }: { task: Task }) {
             <Field label="Deadline">
               <InlineDate
                 value={task.deadline}
-                label={task.deadline ? formatDay(task.deadline) : 'No date'}
+                label={task.deadline ? formatDate(task.deadline) : 'No date'}
                 onChange={(deadline) => updateTask(task.id, { deadline })}
                 colored={task.status !== 'completed'}
               />
