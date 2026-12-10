@@ -1,12 +1,13 @@
 /**
  * Animated bot favicon. Browsers don't animate SVG favicons (Chrome shows the first frame),
  * so the tab icon is swapped between frames from script: the bot blinks and its antenna wiggles.
+ * Filled purple head with white eyes.
  */
 const COLOR = '#4f2bd9'
 
 const frame = (eyes: string, antenna: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${COLOR}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
-  `<path d="${antenna}"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/>${eyes}</svg>`
+  `<path d="${antenna}"/><rect width="16" height="12" x="4" y="8" rx="2" fill="${COLOR}"/><path d="M2 14h2"/><path d="M20 14h2"/><g stroke="#fff">${eyes}</g></svg>`
 
 const OPEN = '<path d="M15 13v2"/><path d="M9 13v2"/>'
 const SHUT = '<path d="M14 14h2"/><path d="M8 14h2"/>'
