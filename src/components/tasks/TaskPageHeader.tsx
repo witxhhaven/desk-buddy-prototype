@@ -1,7 +1,7 @@
 import { CalendarDays, List, MoreVertical, Plus, Settings } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SCAN_SCHEDULES } from '../../data/sources'
-import { now } from '../../lib/time'
+import { formatTime, now } from '../../lib/time'
 import { useApp } from '../../store/appStore'
 import { Button, IconButton } from '../ui/Button'
 import { MenuItem, Popover } from '../ui/Popover'
@@ -32,8 +32,8 @@ export function ScanStatus() {
       title={`${SCAN_SCHEDULES.find((s) => s.id === schedule)?.label}${mins < 1 ? ' · just now' : ''}`}
     >
       <span className={`size-2 rounded-full ${expired ? 'bg-amber-500' : 'bg-green-600'}`} />
-      {/* Prototype: always shows this morning's scheduled scan, even after Scan now. */}
-      Last scan 8:30am
+      {/* Starts at this morning's 8:30am scan; Scan now moves it to the time it finished. */}
+      Last scan {formatTime(scan.lastScanAt)}
     </span>
   )
 }
