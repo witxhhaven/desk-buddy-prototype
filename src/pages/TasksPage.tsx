@@ -144,7 +144,6 @@ export function TasksPage() {
       ) : (
         <TaskTable
           title={tab === 'mine' ? 'To do' : 'Completed'}
-          subtitle={tab === 'mine' ? 'On your list · Desk keeps these updated each scan' : undefined}
           tasks={list}
           selection={selection}
           onOpen={(id) => setParam('task', id)}

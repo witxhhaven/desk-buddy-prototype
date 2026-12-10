@@ -5,7 +5,6 @@ import { formatDay, formatDayTime } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import type { Task } from '../../types'
-import { TAGS } from '../../data/sources'
 import { Avatar } from '../ui/Avatar'
 import { EditableText, InlineDate, InlineSelect } from './Editable'
 
@@ -66,9 +65,6 @@ export function DetailsCard({ task }: { task: Task }) {
             </Field>
             <Field label="Assigned date">{formatDay(task.assignedDate)}</Field>
             <Field label="Found">{formatDayTime(task.foundAt).replace(' · ', ', ')}</Field>
-            <Field label="Tag">
-              <InlineSelect value={task.tag || 'None'} options={['None', ...TAGS]} onChange={(v) => updateTask(task.id, { tag: v === 'None' ? '' : v })} />
-            </Field>
           </dl>
 
           <div className="mt-3 border-t border-line pt-3">

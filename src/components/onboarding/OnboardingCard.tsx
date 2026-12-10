@@ -25,6 +25,7 @@ export function OnboardingCard({
   description,
   children,
   footer,
+  below,
 }: {
   step?: number
   totalSteps?: number
@@ -32,9 +33,11 @@ export function OnboardingCard({
   description?: ReactNode
   children?: ReactNode
   footer?: ReactNode
+  /** Shown just under the card, e.g. a faint skip link. */
+  below?: ReactNode
 }) {
   return (
-    <div className="flex min-h-full items-center justify-center p-10">
+    <div className="flex min-h-full flex-col items-center px-10 pb-10 pt-28">
       <section className="w-full max-w-[600px] animate-pop-in rounded-2xl border border-line bg-white p-8 shadow-sm">
         {step !== undefined && <StepDots total={totalSteps} current={step} />}
         <h1 className={cn('text-2xl font-semibold', step !== undefined && 'mt-6')}>{title}</h1>
@@ -42,6 +45,7 @@ export function OnboardingCard({
         {children && <div className="mt-6">{children}</div>}
         {footer && <div className="mt-6 flex items-center justify-between gap-3">{footer}</div>}
       </section>
+      {below && <div className="mt-5 text-center">{below}</div>}
     </div>
   )
 }

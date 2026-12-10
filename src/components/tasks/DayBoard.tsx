@@ -299,7 +299,6 @@ export function DayBoard({
       <div className="mb-3 flex items-center gap-2 px-1">
         <h2 className="text-lg font-semibold">To do</h2>
         <span className="rounded-md bg-surface px-1.5 text-xs font-medium text-ink-500 ring-1 ring-line">{tasks.length}</span>
-        <span className="text-[13px] text-ink-500">On your list · Desk keeps these updated each scan</span>
         <div className="ml-auto flex items-center gap-2">
           <IconButton label="Earlier days" tone="bordered" onClick={() => scrollDays(-1)}>
             <ChevronLeft className="size-4" />

@@ -53,7 +53,14 @@ export function OnboardingPage() {
     case 'instructions':
       return withSkip(<InstructionsStep onBack={() => setStep('sources')} />)
     case 'fetching':
-      return <FetchingStep />
+      return (
+        <FetchingStep
+          onSkip={() => {
+            skipOnboarding()
+            navigate('/tasks', { replace: true })
+          }}
+        />
+      )
     default:
       return <Navigate to="/tasks" replace />
   }

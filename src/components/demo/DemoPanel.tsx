@@ -2,7 +2,6 @@ import { FlaskConical, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useApp } from '../../store/appStore'
-import { toast } from '../../store/toastStore'
 import type { AgentState } from '../../types'
 import { cn } from '../../lib/utils'
 
@@ -135,9 +134,11 @@ export function DemoPanel() {
             <div className="flex flex-wrap gap-1.5">
               <Btn
                 onClick={() => {
+                  // Fresh start on the task list: skip onboarding if needed, list view, no task open.
                   s.resetTasks()
+                  s.skipOnboarding()
+                  s.setTaskView('list')
                   navigate('/tasks')
-                  toast({ text: 'Tasks reset · all Desk Buddy runs and chats cleared' })
                 }}
               >
                 Reset task status

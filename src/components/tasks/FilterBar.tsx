@@ -1,13 +1,17 @@
-import { ArrowDownUp, Check, ChevronDown, Search, Star } from 'lucide-react'
+import { ArrowDownUp, CalendarDays, Check, ChevronDown, ChevronLeft, Search, Star } from 'lucide-react'
+import { useState } from 'react'
 import { SOURCE_LABEL } from '../../data/sources'
 import {
+  CUSTOM_PREFIX,
   DEADLINE_OPTIONS,
   SORT_LABEL,
   STATUS_OPTIONS,
   type SortKey,
   type TaskFiltersApi,
 } from '../../hooks/useTaskFilters'
+import { formatDay } from '../../lib/time'
 import { cn } from '../../lib/utils'
+import { Calendar } from '../ui/Calendar'
 import type { SourceId } from '../../types'
 import { Button } from '../ui/Button'
 import { MenuItem, Popover } from '../ui/Popover'
@@ -55,6 +59,83 @@ function FilterDropdown<T extends string>({
   )
 }
 
+/** Deadline presets plus "Custom date…", which swaps the menu for a date picker. */
+function DeadlineFilter({ api }: { api: TaskFiltersApi }) {
+  const selected = api.filters.deadlines
+  const count = selected.length
+  return (
+    <Popover
+      trigger={(open, toggle) => (
+        <button
+          type="button"
+          onClick={toggle}
+          className={cn(
+            'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-[13px] transition-colors',
+            count ? 'border-brand-300 bg-brand-50 text-brand-700' : 'border-line bg-white text-ink-900 hover:border-ink-300',
+            open && 'ring-2 ring-brand-100',
+          )}
+        >
+          Deadline
+          {count > 0 && <span className="rounded bg-brand-600 px-1.5 text-[10px] font-semibold text-white">{count}</span>}
+          <ChevronDown className="size-3.5 text-ink-500" />
+        </button>
+      )}
+    >
+      {() => <DeadlineMenu api={api} />}
+    </Popover>
+  )
+}
+
+function DeadlineMenu({ api }: { api: TaskFiltersApi }) {
+  const selected = api.filters.deadlines
+  const custom = selected.find((d) => d.startsWith(CUSTOM_PREFIX))?.slice(CUSTOM_PREFIX.length) ?? null
+  const [picking, setPicking] = useState(false)
+
+  if (picking) {
+    return (
+      <div className="w-[280px]">
+        <button
+          type="button"
+          onClick={() => setPicking(false)}
+          className="mb-1 flex items-center gap-1 rounded px-2 py-1 text-xs text-ink-500 hover:bg-surface hover:text-ink-900"
+        >
+          <ChevronLeft className="size-3.5" /> Deadline
+        </button>
+        <Calendar
+          value={custom}
+          onSelect={(iso) => {
+            api.setCustomDeadline(iso)
+            setPicking(false)
+          }}
+          onClear={() => {
+            api.setCustomDeadline(null)
+            setPicking(false)
+          }}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {DEADLINE_OPTIONS.map((o) => (
+        <MenuItem key={o} onClick={() => api.toggleIn('deadlines', o)} selected={selected.includes(o)} icon={<Check className={cn('size-3.5', !selected.includes(o) && 'invisible')} />}>
+          {o}
+        </MenuItem>
+      ))}
+      <div className="my-1 border-t border-line" />
+      {custom && (
+        <MenuItem onClick={() => api.setCustomDeadline(null)} selected icon={<Check className="size-3.5" />}>
+          Due {formatDay(custom)}
+        </MenuItem>
+      )}
+      <MenuItem onClick={() => setPicking(true)} icon={<CalendarDays className="size-3.5 text-ink-500" />}>
+        {custom ? 'Change date…' : 'Custom date…'}
+      </MenuItem>
+    </>
+  )
+}
+
 /** Search, filter dropdowns, Starred toggle, Clear filters and Sort (UT-05). */
 export function FilterBar({ api, sources }: { api: TaskFiltersApi; sources: SourceId[] }) {
   const { filters } = api
@@ -71,7 +152,7 @@ export function FilterBar({ api, sources }: { api: TaskFiltersApi; sources: Sour
       </label>
       <FilterDropdown label="Source" options={sources} selected={filters.sources} onToggle={(v) => api.toggleIn('sources', v)} render={(v) => SOURCE_LABEL[v]} />
       <FilterDropdown label="Status" options={STATUS_OPTIONS} selected={filters.statuses as (typeof STATUS_OPTIONS)[number][]} onToggle={(v) => api.toggleIn('statuses', v)} />
-      <FilterDropdown label="Deadline" options={DEADLINE_OPTIONS} selected={filters.deadlines as (typeof DEADLINE_OPTIONS)[number][]} onToggle={(v) => api.toggleIn('deadlines', v)} />
+      <DeadlineFilter api={api} />
       <button
         type="button"
         onClick={api.toggleStarred}

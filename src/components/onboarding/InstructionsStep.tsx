@@ -14,18 +14,13 @@ export function InstructionsStep({ onBack }: { onBack: () => void }) {
     <OnboardingCard
       step={2}
       title="Tell Desk what to look out for"
-      description="Desk follows these instructions every time it scans. You can change them later in Scan settings."
+      description="Optional. Desk follows these instructions every time it scans. Leave this blank to use the defaults, and change them any time in Scan settings."
       footer={
         <>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="md" onClick={onBack}>
-              Back
-            </Button>
-            <Button variant="ghost" size="md" className="text-ink-500" onClick={() => startFetch(null)}>
-              Skip for now
-            </Button>
-          </div>
-          <Button variant="primary" size="md" onClick={() => startFetch(value.trim())} disabled={!value.trim()}>
+          <Button variant="ghost" size="md" onClick={onBack}>
+            Back
+          </Button>
+          <Button variant="primary" size="md" onClick={() => startFetch(value.trim() || null)}>
             Save and start scan
           </Button>
         </>

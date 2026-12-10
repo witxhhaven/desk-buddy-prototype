@@ -4,13 +4,11 @@ import { statusBucket } from '../lib/agentStatus'
 import { deadlineTone, deadlineValue, isoDay } from '../lib/time'
 import { getPerson } from '../data/people'
 
-export type SortKey = 'deadline' | 'newest' | 'requester' | 'title'
+export type SortKey = 'deadline' | 'newest'
 
 export const SORT_LABEL: Record<SortKey, string> = {
   deadline: 'Deadline',
-  newest: 'Newest found',
-  requester: 'Requester',
-  title: 'Title (A–Z)',
+  newest: 'Newest',
 }
 
 export const STATUS_OPTIONS = ['Not started', 'Desk Buddy working', 'Needs your review'] as const
@@ -27,9 +25,13 @@ export interface Filters {
 
 const EMPTY: Filters = { search: '', sources: [], tags: [], statuses: [], deadlines: [], starred: false }
 
+/** A custom deadline filter is stored in `deadlines` as "on:yyyy-mm-dd". */
+export const CUSTOM_PREFIX = 'on:'
+
 function matchDeadline(task: Task, buckets: string[]): boolean {
   return buckets.some((b) => {
     if (b === 'No date') return !task.deadline
+    if (b.startsWith(CUSTOM_PREFIX)) return task.deadline === b.slice(CUSTOM_PREFIX.length)
     if (!task.deadline) return false
     if (b === 'Overdue') return deadlineTone(task.deadline) === 'overdue'
     if (b === 'Due today') return task.deadline === isoDay(0)
@@ -62,8 +64,6 @@ export function useTaskFilters() {
       const cmp: Record<SortKey, (a: Task, b: Task) => number> = {
         deadline: (a, b) => deadlineValue(a.deadline) - deadlineValue(b.deadline) || Number(b.starred) - Number(a.starred),
         newest: (a, b) => b.foundAt - a.foundAt,
-        requester: (a, b) => getPerson(a.requesterId).name.localeCompare(getPerson(b.requesterId).name),
-        title: (a, b) => a.title.localeCompare(b.title),
       }
       return [...out].sort(cmp[sort])
     },
@@ -81,6 +81,12 @@ export function useTaskFilters() {
     filters,
     setSearch: (search: string) => setFilters((f) => ({ ...f, search })),
     toggleIn,
+    /** Pick one custom due date (replaces any earlier one); null removes it. */
+    setCustomDeadline: (iso: string | null) =>
+      setFilters((f) => ({
+        ...f,
+        deadlines: [...f.deadlines.filter((d) => !d.startsWith(CUSTOM_PREFIX)), ...(iso ? [CUSTOM_PREFIX + iso] : [])],
+      })),
     toggleStarred: () => setFilters((f) => ({ ...f, starred: !f.starred })),
     clear: () => setFilters(EMPTY),
     active,

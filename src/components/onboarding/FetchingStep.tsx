@@ -20,7 +20,7 @@ function joinNames(names: string[]) {
 }
 
 /** UT-04 · Fetching your tasks (can leave and come back) */
-export function FetchingStep() {
+export function FetchingStep({ onSkip }: { onSkip: () => void }) {
   const sources = useApp((s) => s.sources).filter((x) => x.status === 'connected')
   const startedAt = useApp((s) => s.onboarding.fetchStartedAt)
   const speed = useApp((s) => s.speed)
@@ -51,6 +51,15 @@ export function FetchingStep() {
   return (
     <OnboardingCard
       title="Fetching your tasks…"
+      below={
+        <button
+          type="button"
+          onClick={onSkip}
+          className="text-xs text-ink-400 underline-offset-2 transition-colors hover:text-ink-700 hover:underline"
+        >
+          Skip and go to my tasks
+        </button>
+      }
       description={`Desk Buddy is scanning the last 7 days of ${joinNames(sources.map((s) => s.shortName))} for asks and deadlines.`}
     >
       <ProgressBar value={progress} />
