@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router'
 import { ConnectSourcesStep } from '../components/onboarding/ConnectSourcesStep'
 import { FetchingStep } from '../components/onboarding/FetchingStep'
 import { InstructionsStep } from '../components/onboarding/InstructionsStep'
+import { ScheduleStep } from '../components/onboarding/ScheduleStep'
 import { WelcomeStep } from '../components/onboarding/WelcomeStep'
 import { openTasks, useApp } from '../store/appStore'
 import { toast } from '../store/toastStore'
@@ -49,9 +50,11 @@ export function OnboardingPage() {
     case 'welcome':
       return withSkip(<WelcomeStep onNext={() => setStep('sources')} />)
     case 'sources':
-      return withSkip(<ConnectSourcesStep onBack={() => setStep('welcome')} onNext={() => setStep('instructions')} />)
+      return withSkip(<ConnectSourcesStep onBack={() => setStep('welcome')} onNext={() => setStep('schedule')} />)
+    case 'schedule':
+      return withSkip(<ScheduleStep onBack={() => setStep('sources')} onNext={() => setStep('instructions')} />)
     case 'instructions':
-      return withSkip(<InstructionsStep onBack={() => setStep('sources')} />)
+      return withSkip(<InstructionsStep onBack={() => setStep('schedule')} />)
     case 'fetching':
       return (
         <FetchingStep

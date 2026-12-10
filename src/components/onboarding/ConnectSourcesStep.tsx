@@ -12,6 +12,7 @@ export function ConnectSourcesStep({ onBack, onNext }: { onBack: () => void; onN
   return (
     <OnboardingCard
       step={1}
+      totalSteps={4}
       title="Where do your tasks come from?"
       description="Connect at least one for Desk to collate your tasks from. You can add more later."
       footer={

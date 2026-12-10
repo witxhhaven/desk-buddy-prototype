@@ -7,6 +7,7 @@ export function WelcomeStep({ onNext }: { onNext: () => void }) {
   return (
     <OnboardingCard
       step={0}
+      totalSteps={4}
       title="Meet Desk Buddy"
       description="Buddy reads your inbox, chats and meetings, turns the asks into a list, and drafts a first cut. You stay in charge."
       footer={

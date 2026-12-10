@@ -1,10 +1,11 @@
 import { ChevronDown, ChevronUp, Sparkle } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { SCAN_SCHEDULES, SKIPPED_ITEMS, SOURCE_LABEL, type ScanScheduleId } from '../../data/sources'
+import { SKIPPED_ITEMS, SOURCE_LABEL, type ScanScheduleId } from '../../data/sources'
 import { formatDay } from '../../lib/time'
 import { useApp } from '../../store/appStore'
 import { toast } from '../../store/toastStore'
 import { InstructionsEditor } from '../onboarding/InstructionsEditor'
+import { ScheduleOptions } from '../onboarding/ScheduleOptions'
 import { SourceRow } from '../onboarding/SourceRow'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Overlay'
@@ -99,18 +100,7 @@ export function ScanSettingsModal({ onClose }: { onClose: () => void }) {
         </Section>
 
         <Section title="Schedule">
-          <div className="grid grid-cols-2 gap-2">
-            {SCAN_SCHEDULES.map((o) => (
-              <label
-                key={o.id}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-[13px] ${sched === o.id ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-line hover:bg-surface'}`}
-              >
-                <input type="radio" name="schedule" className="accent-brand-600" checked={sched === o.id} onChange={() => setSched(o.id)} />
-                {o.label}
-              </label>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-ink-400">Desk only scans during working hours. You can always press Scan now.</p>
+          <ScheduleOptions value={sched} onChange={setSched} />
         </Section>
       </div>
     </Modal>

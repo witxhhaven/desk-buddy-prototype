@@ -23,7 +23,7 @@ export const TIMING = {
   connect: 1200,
 }
 
-export type OnboardingStep = 'welcome' | 'sources' | 'instructions' | 'fetching' | 'done'
+export type OnboardingStep = 'welcome' | 'sources' | 'schedule' | 'instructions' | 'fetching' | 'done'
 
 export interface NewTaskInput {
   title: string
@@ -62,6 +62,7 @@ interface AppState {
 
   // settings
   saveScanSettings: (instructions: string, schedule: ScanScheduleId) => void
+  setSchedule: (schedule: ScanScheduleId) => void
 
   // tasks
   toggleStar: (id: string) => void
@@ -320,6 +321,11 @@ export const useApp = create<AppState>()(
         set((s) => {
           s.onboarding = { step: 'done', fetchStartedAt: 0 }
           if (!s.instructions) s.instructions = DEFAULT_INSTRUCTIONS
+        }),
+
+      setSchedule: (schedule) =>
+        set((s) => {
+          s.schedule = schedule
         }),
 
       saveScanSettings: (instructions, schedule) =>

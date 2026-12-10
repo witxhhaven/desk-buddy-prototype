@@ -12,7 +12,8 @@ export function InstructionsStep({ onBack }: { onBack: () => void }) {
 
   return (
     <OnboardingCard
-      step={2}
+      step={3}
+      totalSteps={4}
       title="Tell Desk what to look out for"
       description="Optional. Desk follows these instructions every time it scans. Leave this blank to use the defaults, and change them any time in Scan settings."
       footer={

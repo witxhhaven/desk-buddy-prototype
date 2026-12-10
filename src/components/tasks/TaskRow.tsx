@@ -15,7 +15,7 @@ export const ROW_GRID = 'grid grid-cols-[40px_28px_minmax(0,1fr)_110px_56px_236p
 
 export function DeadlineCell({ task }: { task: Task }) {
   if (task.status === 'completed' && task.completedAt) {
-    return <span className="text-[13px] text-ink-500">Done {formatDay(task.completedAt)}</span>
+    return <span className="text-[13px] text-ink-500">{formatDay(task.completedAt)}</span>
   }
   const tone = deadlineTone(task.deadline)
   return (
@@ -119,7 +119,7 @@ export function TaskRow({
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           {task.isNew && task.fromScan && !completed && <span className="text-xs font-semibold text-brand-600">NEW</span>}
-          <span className={cn('truncate text-sm font-medium', completed ? 'text-ink-500 line-through decoration-ink-300' : 'text-ink-900')}>
+          <span className={cn('truncate text-sm font-medium', completed ? 'text-ink-500' : 'text-ink-900')}>
             {task.title}
           </span>
         </div>
