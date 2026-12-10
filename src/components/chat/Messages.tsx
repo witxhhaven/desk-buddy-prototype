@@ -17,10 +17,7 @@ export function UserBubble({ text, onBehalf, task }: { text: string; onBehalf?: 
       {onBehalf && task && (
         <div className="mt-2 flex items-center gap-1.5 pr-2 text-xs text-ink-500">
           <Sparkle className="size-3 fill-ink-900 text-ink-900" />
-          Sent on your behalf by Desk · from task {task.id} ·
-          <Link to={`/tasks?task=${task.id}`} className="font-medium text-brand-600 hover:underline">
-            {task.title}
-          </Link>
+          Sent on your behalf by Desk
         </div>
       )}
     </div>
