@@ -69,6 +69,8 @@ export function TasksPage() {
     )
 
   const selected = [...selection.ids].filter((id) => list.some((t) => t.id === id))
+  const setStarred = useApp((s) => s.setStarred)
+  const selectedAllStarred = selected.length > 0 && list.filter((t) => selection.ids.has(t.id)).every((t) => t.starred)
 
   const bulk = {
     ask: () => {
@@ -136,7 +138,16 @@ export function TasksPage() {
         <div>
           {selected.length > 0 && (
             <div className="mb-3 overflow-hidden rounded-lg">
-              <BulkActionBar count={selected.length} onAsk={bulk.ask} onDone={bulk.done} onDelete={bulk.del} onClear={selection.clear} showAgentActions />
+              <BulkActionBar
+                count={selected.length}
+                onAsk={bulk.ask}
+                onDone={bulk.done}
+                onDelete={bulk.del}
+                onClear={selection.clear}
+                showAgentActions
+                allStarred={selectedAllStarred}
+                onStar={() => setStarred(selected, !selectedAllStarred)}
+              />
             </div>
           )}
           <DayBoard tasks={list} selectedIds={selection.ids} onSelect={selection.set} onOpen={(id) => setParam('task', id)} />

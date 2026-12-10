@@ -263,7 +263,7 @@ export function FileViewer({ file, onClose }: { file: TaskFile; onClose: () => v
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[55] flex animate-fade-in items-center justify-center bg-ink-900/60 p-8" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-[55] flex animate-fade-in items-center justify-center bg-ink-900/60 p-8">
       <div
         role="dialog"
         aria-modal

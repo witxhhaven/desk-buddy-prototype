@@ -65,6 +65,7 @@ interface AppState {
 
   // tasks
   toggleStar: (id: string) => void
+  setStarred: (ids: string[], starred: boolean) => void
   markDone: (id: string, silent?: boolean) => void
   reopen: (id: string) => void
   deleteTask: (id: string, silent?: boolean) => void
@@ -329,6 +330,11 @@ export const useApp = create<AppState>()(
         }),
 
       /* ---------------- tasks ---------------- */
+      setStarred: (ids, starred) =>
+        set((s) => {
+          for (const t of s.tasks) if (ids.includes(t.id)) t.starred = starred
+        }),
+
       toggleStar: (id) =>
         set((s) => {
           const t = findTask(s, id)

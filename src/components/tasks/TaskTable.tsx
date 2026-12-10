@@ -1,6 +1,7 @@
-import { ArrowDown, Check, Sparkle, Trash2 } from 'lucide-react'
+import { ArrowDown, Check, Sparkle, Star, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/utils'
+import { useApp } from '../../store/appStore'
 import type { Task } from '../../types'
 import { Button, IconButton } from '../ui/Button'
 import { Checkbox } from '../ui/Checkbox'
@@ -21,8 +22,13 @@ export function BulkActionBar({
   onDelete,
   onClear,
   showAgentActions,
+  allStarred,
+  onStar,
 }: {
   count: number
+  /** Every selected task is already starred, so the button unstars them. */
+  allStarred: boolean
+  onStar: () => void
   onAsk: () => void
   onDone: () => void
   onDelete: () => void
@@ -30,24 +36,29 @@ export function BulkActionBar({
   showAgentActions: boolean
 }) {
   return (
-    <div className="flex animate-fade-in items-center gap-3 rounded-t-lg bg-brand-100/60 px-4 py-2">
+    <div className="flex animate-fade-in items-center gap-3 rounded-t-lg border-b-2 border-brand-200 bg-brand-100/60 px-4 py-2">
       <span className="text-[13px] font-semibold text-ink-900">{count} selected</span>
-      {showAgentActions && (
-        <>
-          <Button size="sm" variant="agent" onClick={onAsk} icon={<Sparkle className="size-3.5 fill-current" />}>
-            Ask Desk Buddy
-          </Button>
-          <IconButton label="Mark selected as done" tone="bordered" onClick={onDone}>
-            <Check className="size-4" />
-          </IconButton>
-        </>
-      )}
-      <IconButton label="Delete selected" tone="bordered" className="text-red-600" onClick={onDelete}>
-        <Trash2 className="size-4" />
-      </IconButton>
-      <Button variant="link" size="sm" className="ml-auto" onClick={onClear}>
+      <Button variant="link" size="sm" onClick={onClear}>
         Clear selection
       </Button>
+      <div className="ml-auto flex items-center gap-3">
+        <IconButton label={allStarred ? 'Unstar selected' : 'Star selected'} tone="bordered" onClick={onStar}>
+          <Star className={cn('size-4', allStarred ? 'fill-amber-400 text-amber-500' : 'text-ink-500')} />
+        </IconButton>
+        {showAgentActions && (
+          <>
+            <Button size="sm" variant="agent" onClick={onAsk} icon={<Sparkle className="size-3.5 fill-current" />}>
+              Ask Desk Buddy
+            </Button>
+            <IconButton label="Mark selected as done" tone="bordered" onClick={onDone}>
+              <Check className="size-4" />
+            </IconButton>
+          </>
+        )}
+        <IconButton label="Delete selected" tone="bordered" className="text-red-600" onClick={onDelete}>
+          <Trash2 className="size-4" />
+        </IconButton>
+      </div>
     </div>
   )
 }
@@ -83,6 +94,8 @@ export function TaskTable({
   const all = ids.length > 0 && selectedHere.length === ids.length
   const some = selectedHere.length > 0 && !all
   const isOpenList = tasks.every((t) => t.status === 'todo')
+  const setStarred = useApp((s) => s.setStarred)
+  const allStarred = selectedHere.length > 0 && tasks.filter((t) => selection.ids.has(t.id)).every((t) => t.starred)
 
   return (
     <section className="mt-8">
@@ -101,6 +114,8 @@ export function TaskTable({
             onDone={onBulkDone}
             onDelete={onBulkDelete}
             onClear={selection.clear}
+            allStarred={allStarred}
+            onStar={() => setStarred(selectedHere, !allStarred)}
           />
         )}
         <div

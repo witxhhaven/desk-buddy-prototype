@@ -29,7 +29,7 @@ export function Modal({
 }) {
   useEscape(onClose)
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink-900/20 p-6 pt-[10vh] animate-fade-in" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink-900/20 p-6 pt-[10vh] animate-fade-in">
       <div
         role="dialog"
         aria-modal
@@ -58,7 +58,7 @@ export function Drawer({ onClose, children, width = 'w-[640px]' }: { onClose: ()
   useEscape(onClose)
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
-      <div className="absolute inset-0 bg-ink-900/10 animate-fade-in" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-ink-900/10 animate-fade-in" aria-hidden />
       <aside className={cn('relative h-full max-w-[calc(100vw-280px)] animate-slide-in overflow-y-auto bg-white shadow-2xl', width)}>
         {children}
       </aside>
