@@ -27,7 +27,7 @@ const artifact: Artifact = {
 export const marketingBudgetFlow: AgentFlow = {
   suggestion: 'the budget utilisation report and your reply to Jason',
   prompt:
-    `Help me complete my task T036 "Report on utilisation of Marketing budget in ${FY}", due ${formatDay(DUE.T036)}.\n\nJason asked for a report on how much of the SupportGo marketing budget we have used in ${FY}. Use the actual spend Marcus from Finance sent on Teams, then draft a reply to Jason with the report attached.\n\nDon't send anything until I've reviewed it.`,
+    `Help me complete my task T036 "Send ${FY} marketing budget spend report to Jason", due ${formatDay(DUE.T036)}.\n\nJason asked for a report on how much of the SupportGo marketing budget we have used in ${FY}. Use the actual spend Marcus from Finance sent on Teams, then draft a reply to Jason with the report attached.\n\nDon't send anything until I've reviewed it.`,
   ack: "On it. I'll use Marcus's figures to build the report and draft the reply to Jason. Nothing goes out until you approve.",
   steps: [
     {

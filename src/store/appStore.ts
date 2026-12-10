@@ -262,7 +262,7 @@ function nextTaskId(tasks: Task[]): string {
 }
 
 /** Bump SEED_VERSION when the mock tasks change, so saved demos pick up the new data. */
-const SEED_VERSION = 10
+const SEED_VERSION = 11
 const seedStamp = () => `${isoDay(0)}#${SEED_VERSION}`
 
 function freshState() {
