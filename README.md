@@ -102,3 +102,7 @@ These are for facilitators running user tests:
 - How many scans a day, and at what times? This is TBC in the PRD; the prototype defaults to 3 a day.
 - What happens to a deleted or dismissed card: is it archived, or kept so Desk can learn from it?
 - Do users expect bulk "Ask Desk Buddy" to open a chat for each task, or one combined chat?
+
+## Deploy
+
+Live at https://witxhhaven.github.io/desk-buddy-prototype/. Run `npm run deploy` to build with the Pages base path and push the site to the `gh-pages` branch. The `ref/` folder (PRD, wireframes) is git-ignored and stays local.
