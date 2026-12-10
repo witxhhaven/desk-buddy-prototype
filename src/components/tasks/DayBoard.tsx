@@ -1,7 +1,7 @@
 import { CalendarX2, Check, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ExternalLink, MoreVertical, Star, Trash2 } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
 import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
-import { deadlineTone, formatDay, isoDay } from '../../lib/time'
+import { deadlineTone, formatDay, formatTime, isoDay, toIso } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import { toast } from '../../store/toastStore'
@@ -21,8 +21,8 @@ const GAP = 8
 const COL_WIDTH = 300
 const DRAG_TYPE = 'text/x-desk-task'
 
-/** "Mon 1" for column headers. */
-const colLabel = (iso: string) => formatDay(iso).replace(/ [A-Z][a-z]{2}$/, '')
+/** "Thu, 10 Dec" for column headers. */
+const colLabel = (iso: string) => formatDay(iso).replace(' ', ', ')
 
 /** Card used in the day board (B-30): select, star, ⋮ menu, title, source, Ask Desk Buddy, requester. */
 function DayCard({
@@ -70,7 +70,11 @@ function DayCard({
           <Checkbox checked={selected} onChange={onSelect} label={`Select ${task.title}`} />
         </div>
         <div className="min-w-0 flex-1">
-          {task.isNew && task.fromScan && <div className="mb-0.5 text-[11px] font-semibold text-brand-600">NEW</div>}
+          <div className="mb-1 flex min-w-0 items-center gap-2">
+            {task.isNew && task.fromScan && <span className="text-[11px] font-semibold text-brand-600">NEW</span>}
+            <SourceChip source={task.source} />
+            <span className="text-[11px] text-ink-400">{task.id}</span>
+          </div>
           <div className="line-clamp-2 text-[13px] leading-snug font-medium text-ink-900">{task.title}</div>
           {task.deadline && (
             <div className={cn('mt-0.5 text-[11px]', DEADLINE_TONE_CLASS[deadlineTone(task.deadline)])}>
@@ -152,14 +156,10 @@ function DayCard({
       </div>
 
       <div className="mt-2 flex items-center gap-2 pl-6">
-        <SourceChip source={task.source} />
-        <span className="text-[11px] text-ink-400">{task.id}</span>
-        <span className="ml-auto">
-          <RequesterAvatar task={task} />
-        </span>
-      </div>
-      <div className="mt-2 pl-6" onClick={(e) => e.stopPropagation()}>
-        <AgentButton task={task} size="xs" className="w-full" />
+        <div className="min-w-0 flex-1" onClick={(e) => e.stopPropagation()}>
+          <AgentButton task={task} size="xs" className="w-full" />
+        </div>
+        <RequesterAvatar task={task} />
       </div>
     </div>
   )
@@ -253,7 +253,9 @@ export function DayBoard({
   selectedIds,
   onSelect,
   onOpen,
+  className,
 }: {
+  className?: string
   tasks: Task[]
   selectedIds: Set<string>
   onSelect: (id: string, on: boolean) => void
@@ -296,7 +298,7 @@ export function DayBoard({
   )
 
   return (
-    <section className="mt-8">
+    <section className={className ?? 'mt-8'}>
       <div className="mb-3 flex items-center gap-2 px-1">
         <h2 className="text-lg font-semibold">To do</h2>
         <span className="rounded-md bg-surface px-1.5 text-xs font-medium text-ink-500 ring-1 ring-line">{tasks.length}</span>
@@ -391,6 +393,114 @@ export function DayBoard({
             )
           })}
         </>
+      </div>
+    </section>
+  )
+}
+
+/** Read-only card for the Completed day board: title, completion time, source and requester. */
+function CompletedCard({ task, onOpen }: { task: Task; onOpen: () => void }) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      className="cursor-pointer rounded-lg border border-line bg-white p-2.5 shadow-sm transition hover:border-brand-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand-500"
+    >
+      <div className="mb-1 flex items-center gap-2">
+        <SourceChip source={task.source} />
+        <span className="text-[11px] text-ink-400">{task.id}</span>
+        <span className="ml-auto">
+          <RequesterAvatar task={task} />
+        </span>
+      </div>
+      <div className="line-clamp-2 text-[13px] leading-snug font-medium text-ink-900">{task.title}</div>
+      {task.completedAt && <div className="mt-0.5 text-[11px] text-ink-500">Completed · {formatTime(task.completedAt)}</div>}
+    </div>
+  )
+}
+
+/**
+ * "By day" view of the Completed tab: one column per day, by the day each task was completed,
+ * running up to Today on the right. ‹ › scroll by three days, Today scrolls back.
+ */
+export function CompletedDayBoard({ tasks, onOpen }: { tasks: Task[]; onOpen: (id: string) => void }) {
+  const scroller = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState(560)
+  const today = isoDay(0)
+  const dayOf = (t: Task) => (t.completedAt ? toIso(new Date(t.completedAt)) : today)
+
+  const earliest = tasks.reduce((m, t) => (dayOf(t) < m ? dayOf(t) : m), today)
+  const span = Math.max(MIN_DAYS, Math.round((Date.parse(today) - Date.parse(earliest)) / 86_400_000) + 3)
+  const days = Array.from({ length: span }, (_, i) => isoDay(i - span + 1))
+
+  useLayoutEffect(() => {
+    const fit = () => {
+      const top = scroller.current?.getBoundingClientRect().top ?? 0
+      setHeight(Math.max(420, window.innerHeight - top - 24))
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+  const toToday = (behavior: ScrollBehavior = 'auto') => {
+    const el = scroller.current
+    if (el) el.scrollTo({ left: el.scrollWidth, behavior })
+  }
+  // Open on Today (the right end), with earlier days to the left.
+  useLayoutEffect(() => toToday(), [span])
+
+  const scrollDays = (dir: -1 | 1) => scroller.current?.scrollBy({ left: dir * (COL_WIDTH + GAP) * 3, behavior: 'smooth' })
+
+  return (
+    <section className="mt-8">
+      <div className="mb-3 flex items-center gap-2 px-1">
+        <h2 className="text-lg font-semibold">Completed</h2>
+        <span className="rounded-md bg-surface px-1.5 text-xs font-medium text-ink-500 ring-1 ring-line">{tasks.length}</span>
+        <div className="ml-auto flex items-center gap-2">
+          <IconButton label="Earlier days" tone="bordered" onClick={() => scrollDays(-1)}>
+            <ChevronLeft className="size-4" />
+          </IconButton>
+          <Button size="sm" onClick={() => toToday('smooth')}>
+            Today
+          </Button>
+          <IconButton label="Later days" tone="bordered" onClick={() => scrollDays(1)}>
+            <ChevronRight className="size-4" />
+          </IconButton>
+        </div>
+      </div>
+
+      <div ref={scroller} className="flex snap-x gap-2 overflow-x-auto pb-2" style={{ height }} aria-label="Days">
+        {days.map((iso) => {
+          const isToday = iso === today
+          const done = tasks.filter((t) => dayOf(t) === iso).sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0))
+          return (
+            <section
+              key={iso}
+              style={{ width: COL_WIDTH }}
+              className={cn('flex h-full shrink-0 snap-start flex-col rounded-xl p-2', isToday ? 'bg-brand-100/60' : 'bg-surface')}
+            >
+              <div className="flex items-center gap-2 px-1.5 pt-1 pb-2">
+                <span className={cn('text-[13px] font-semibold', isToday ? 'text-brand-700' : 'text-ink-900')}>
+                  {colLabel(iso)}
+                  {isToday && ' · Today'}
+                </span>
+                {done.length > 0 && <span className="text-xs text-ink-500">{done.length}</span>}
+              </div>
+              <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-1 pb-1">
+                {done.map((t) => (
+                  <CompletedCard key={t.id} task={t} onOpen={() => onOpen(t.id)} />
+                ))}
+                {done.length === 0 && (
+                  <div className="flex flex-1 items-start justify-center rounded-lg border border-dashed border-line px-3 pt-6 text-center text-xs text-ink-400">
+                    Nothing completed
+                  </div>
+                )}
+              </div>
+            </section>
+          )
+        })}
       </div>
     </section>
   )

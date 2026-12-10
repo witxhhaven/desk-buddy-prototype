@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { FileSearch, Sparkle } from 'lucide-react'
+import { FileTextSparkles, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { agentUi } from '../../lib/agentStatus'
 import { useApp } from '../../store/appStore'
@@ -37,7 +37,7 @@ export function AgentButton({
 
   if (completed) {
     return (
-      <Button size={size} className={className} variant="agent" disabled icon={<Sparkle className="size-3.5 fill-current" />}>
+      <Button size={size} className={className} variant="agent" disabled icon={<Sparkles className="size-3.5" />}>
         Ask Desk Buddy
       </Button>
     )
@@ -51,13 +51,13 @@ export function AgentButton({
   }
   if (ui.kind === 'review') {
     return (
-      <Button size={size} className={className} variant="review" onClick={stop(openChat)} icon={<FileSearch className="size-3.5" />}>
+      <Button size={size} className={className} variant="review" onClick={stop(openChat)} icon={<FileTextSparkles className="size-3.5" />}>
         Ready to review
       </Button>
     )
   }
   return (
-    <Button size={size} className={className} variant="agent" onClick={stop(go)} icon={<Sparkle className="size-3.5 fill-current" />}>
+    <Button size={size} className={className} variant="agent" onClick={stop(go)} icon={<Sparkles className="size-3.5" />}>
       Ask Desk Buddy
     </Button>
   )

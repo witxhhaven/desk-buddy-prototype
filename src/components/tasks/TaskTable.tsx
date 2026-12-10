@@ -1,4 +1,4 @@
-import { ArrowDown, Check, Sparkle, Star, Trash2 } from 'lucide-react'
+import { ArrowDown, Check, Sparkles, Star, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
@@ -47,7 +47,7 @@ export function BulkActionBar({
         </IconButton>
         {showAgentActions && (
           <>
-            <Button size="sm" variant="agent" onClick={onAsk} icon={<Sparkle className="size-3.5 fill-current" />}>
+            <Button size="sm" variant="agent" onClick={onAsk} icon={<Sparkles className="size-3.5" />}>
               Ask Desk Buddy
             </Button>
             <IconButton label="Mark selected as done" tone="bordered" onClick={onDone}>

@@ -6,7 +6,7 @@ import { AddTaskModal } from '../components/tasks/AddTaskModal'
 import { FilterBar } from '../components/tasks/FilterBar'
 import { ScanSettingsModal } from '../components/tasks/ScanSettingsModal'
 import { TaskPageHeader } from '../components/tasks/TaskPageHeader'
-import { DayBoard } from '../components/tasks/DayBoard'
+import { CompletedDayBoard, DayBoard } from '../components/tasks/DayBoard'
 import { BulkActionBar, TaskTable, type Selection } from '../components/tasks/TaskTable'
 import { TaskTabs, type TaskTab } from '../components/tasks/TaskTabs'
 import { Button } from '../components/ui/Button'
@@ -151,7 +151,7 @@ export function TasksPage() {
       {tab === 'mine' && view === 'day' ? (
         <div>
           {selected.length > 0 && (
-            <div className="mb-3 overflow-hidden rounded-lg">
+            <div className="mt-4 overflow-hidden rounded-lg">
               <BulkActionBar
                 count={selected.length}
                 onAsk={bulk.ask}
@@ -164,8 +164,10 @@ export function TasksPage() {
               />
             </div>
           )}
-          <DayBoard tasks={list} selectedIds={selection.ids} onSelect={selection.set} onOpen={(id) => setParam('task', id)} />
+          <DayBoard className={selected.length > 0 ? 'mt-5' : undefined} tasks={list} selectedIds={selection.ids} onSelect={selection.set} onOpen={(id) => setParam('task', id)} />
         </div>
+      ) : tab === 'completed' && view === 'day' ? (
+        <CompletedDayBoard tasks={list} onOpen={(id) => setParam('task', id)} />
       ) : (
         <TaskTable
           title={tab === 'mine' ? 'To do' : 'Completed'}

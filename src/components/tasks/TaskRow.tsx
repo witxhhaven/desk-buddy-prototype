@@ -138,14 +138,18 @@ export function TaskRow({
         ) : (
           <>
             <AgentButton task={task} className="w-[150px]" />
-            <IconButton label="Mark as done" tone="bordered" onClick={() => markDone(task.id)}>
-              <Check className="size-4" />
-            </IconButton>
+            <Tooltip content="Mark as done">
+              <IconButton label="Mark as done" title="" tone="bordered" onClick={() => markDone(task.id)}>
+                <Check className="size-4" />
+              </IconButton>
+            </Tooltip>
           </>
         )}
-        <IconButton label="Delete task" tone="danger" onClick={() => deleteTask(task.id)}>
-          <Trash2 className="size-4" />
-        </IconButton>
+        <Tooltip content="Delete task">
+          <IconButton label="Delete task" title="" tone="danger" onClick={() => deleteTask(task.id)}>
+            <Trash2 className="size-4" />
+          </IconButton>
+        </Tooltip>
       </div>
     </div>
   )
