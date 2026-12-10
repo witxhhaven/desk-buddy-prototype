@@ -133,6 +133,23 @@ export function DemoPanel() {
             </div>
           </Group>
 
+          <Group title="Loading between task and chat">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={s.simulateLoading}
+              onClick={() => s.setSimulateLoading(!s.simulateLoading)}
+              className="flex w-full items-center justify-between text-xs text-white"
+            >
+              <span>{s.simulateLoading ? 'On · overlay and spinner' : 'Off · instant'}</span>
+              <span className={cn('relative h-5 w-9 rounded-full transition-colors', s.simulateLoading ? 'bg-brand-500' : 'bg-white/20')}>
+                <span
+                  className={cn('absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow transition-transform', s.simulateLoading && 'translate-x-4')}
+                />
+              </span>
+            </button>
+          </Group>
+
           <Group title="Onboarding">
             <div className="flex flex-wrap gap-1.5">
               <Btn

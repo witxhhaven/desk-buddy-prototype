@@ -25,3 +25,6 @@ dist-ssr
 
 # Reference docs (PRD, wireframes) stay local
 ref/
+
+# Offline HTML export (npm run export)
+export/

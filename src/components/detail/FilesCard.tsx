@@ -25,7 +25,7 @@ function FileRow({ file, onOpen }: { file: TaskFile; onOpen: () => void }) {
             file.origin === 'desk' ? 'bg-brand-50' : 'bg-white',
           )}
         >
-          <ArtifactIcon artifact={file.artifact} className="size-[18px]" />
+          <ArtifactIcon artifact={file.artifact} name={file.name} className="size-[18px]" />
           {file.origin === 'desk' && (
             <Sparkle className="absolute -top-1 -right-1 size-3.5 rounded-full bg-white fill-brand-600 p-px text-brand-600" aria-label="Made by Desk" />
           )}

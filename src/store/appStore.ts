@@ -9,7 +9,7 @@ import { getPerson } from '../data/people'
 import { at, formatDay, now } from '../lib/time'
 import { uid } from '../lib/utils'
 import { toast } from './toastStore'
-import { appPathname, navigateTo } from '../lib/nav'
+import { appLocation, appPathname, navigateTo } from '../lib/nav'
 
 /* ------------------------------------------------------------------ */
 /* Timings (ms at 1x speed)                                            */
@@ -45,6 +45,9 @@ interface AppState {
   chats: Chat[]
   scan: { lastScanAt: number; scanningSince: number | null; poolUsed: string[]; mergedDuplicate: boolean }
   speed: number
+  /** Prototype setting: simulated load (overlay + spinner) between task details and chat. */
+  simulateLoading: boolean
+  setSimulateLoading: (on: boolean) => void
   /** Task list layout chosen from the ⋮ menu. */
   taskView: 'list' | 'day'
   setTaskView: (v: 'list' | 'day') => void
@@ -147,8 +150,7 @@ function doAssign(s: Draft, task: Task): string {
 /** True when the user is already looking at this task's chat, drawer or full page, so no alert is needed. */
 function isViewingTask(taskId: string, chatId?: string) {
   if (typeof window === 'undefined') return false
-  const { search } = window.location
-  const pathname = appPathname()
+  const { pathname, search } = appLocation()
   if (chatId && pathname === `/chat/${chatId}`) return true
   if (pathname === `/tasks/${taskId}`) return true
   return pathname === '/tasks' && new URLSearchParams(search).get('task') === taskId
@@ -259,6 +261,7 @@ function freshState() {
     chats: [] as Chat[],
     scan: { lastScanAt: at(0, 8, 30), scanningSince: null, poolUsed: [] as string[], mergedDuplicate: false },
     speed: 1,
+    simulateLoading: true,
     taskView: 'list' as 'list' | 'day',
   }
 }
@@ -680,6 +683,11 @@ export const useApp = create<AppState>()(
           s.speed = n
         }),
 
+      setSimulateLoading: (on) =>
+        set((s) => {
+          s.simulateLoading = on
+        }),
+
       jumpAgent: (taskId, target) => {
         set((s) => {
           const idx = s.tasks.findIndex((x) => x.id === taskId)
@@ -746,6 +754,7 @@ export const useApp = create<AppState>()(
         chats: s.chats,
         scan: s.scan,
         speed: s.speed,
+        simulateLoading: s.simulateLoading,
         taskView: s.taskView,
       }),
     },

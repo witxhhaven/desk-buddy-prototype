@@ -4,9 +4,28 @@ import type { Artifact, RichSummary } from '../../types'
 import { cn } from '../../lib/utils'
 import { FileViewer } from '../files/FileViewer'
 
-export function ArtifactIcon({ artifact, className }: { artifact: Artifact; className?: string }) {
-  const Icon = { spreadsheet: FileSpreadsheet, document: FileText, slides: Presentation, findings: Hash }[artifact.kind]
-  const tint = { spreadsheet: 'text-green-700', document: 'text-sky-700', slides: 'text-orange-600', findings: 'text-fuchsia-700' }[artifact.kind]
+type FileType = 'sheet' | 'doc' | 'slides' | 'pdf' | 'other'
+
+const FILE_ICON: Record<FileType, { Icon: typeof FileText; tint: string }> = {
+  sheet: { Icon: FileSpreadsheet, tint: 'text-green-700' },
+  doc: { Icon: FileText, tint: 'text-sky-700' },
+  slides: { Icon: Presentation, tint: 'text-orange-600' },
+  pdf: { Icon: FileText, tint: 'text-red-600' },
+  other: { Icon: Hash, tint: 'text-fuchsia-700' },
+}
+
+/** The file's type comes from its extension (what the user sees), falling back to what Desk produced. */
+function fileType(name: string, kind: Artifact['kind']): FileType {
+  const ext = name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1]
+  if (ext && ['xlsx', 'xls', 'csv'].includes(ext)) return 'sheet'
+  if (ext && ['docx', 'doc'].includes(ext)) return 'doc'
+  if (ext && ['pptx', 'ppt'].includes(ext)) return 'slides'
+  if (ext === 'pdf') return 'pdf'
+  return { spreadsheet: 'sheet', findings: 'sheet', document: 'doc', slides: 'slides' }[kind] as FileType
+}
+
+export function ArtifactIcon({ artifact, name, className }: { artifact: Artifact; name?: string; className?: string }) {
+  const { Icon, tint } = FILE_ICON[fileType(name ?? artifact.fileName, artifact.kind)]
   return <Icon className={cn('size-4', tint, className)} aria-hidden />
 }
 

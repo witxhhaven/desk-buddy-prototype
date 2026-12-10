@@ -1,5 +1,7 @@
-import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router'
+import { useEffect, type ReactNode } from 'react'
+import { BrowserRouter, HashRouter, Navigate, Route, useNavigate } from 'react-router'
+import { DelayedRoutes } from './components/layout/RouteLoadingOverlay'
+import { HASH_ROUTER } from './lib/nav'
 import { AppShell } from './components/layout/AppShell'
 import { setNavigator } from './lib/nav'
 import { ChatPage } from './pages/ChatPage'
@@ -28,12 +30,17 @@ function Home() {
   return <Navigate to={onboarded ? '/tasks' : '/onboarding'} replace />
 }
 
+function Router({ children }: { children: ReactNode }) {
+  if (HASH_ROUTER) return <HashRouter>{children}</HashRouter>
+  return <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>{children}</BrowserRouter>
+}
+
 export default function App() {
   useEngine()
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
+    <Router>
       <NavigatorBridge />
-      <Routes>
+      <DelayedRoutes>
         <Route element={<AppShell />}>
           <Route index element={<Home />} />
           <Route path="onboarding" element={<OnboardingPage />} />
@@ -42,7 +49,7 @@ export default function App() {
           <Route path="chat/:chatId" element={<ChatPage />} />
           <Route path="*" element={<Home />} />
         </Route>
-      </Routes>
-    </BrowserRouter>
+      </DelayedRoutes>
+    </Router>
   )
 }

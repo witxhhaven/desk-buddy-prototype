@@ -146,23 +146,18 @@ export function ActivityTimeline({ task, newestFirst }: { task: Task; newestFirs
     task.status === 'todo' && task.createdBy === 'desk' && task.agent.state === 'idle' && !task.suggestionDismissed
 
   return (
-    <ol className={cn('mt-5')}>
-      {items.map((item, i) => (
-        <ItemGroup key={item.id} item={item} task={task} last={i === items.length - 1} suggestion={showSuggestion && item.kind === 'created'} />
-      ))}
-    </ol>
-  )
-}
-
-function ItemGroup({ item, task, last, suggestion }: { item: ActivityItem; task: Task; last: boolean; suggestion: boolean }) {
-  if (!suggestion) return <ItemView item={item} task={task} last={last} />
-  return (
     <>
-      <ItemView item={item} task={task} last={false} />
-      <li className="relative -mt-2 pb-5 pl-9">
-        <span className="absolute top-0 bottom-0 left-[11px] w-px bg-line" aria-hidden />
-        <SuggestionBanner task={task} />
-      </li>
+      {/* The suggestion sits between the update box and the timeline, not inside a node. */}
+      {showSuggestion && (
+        <div className="mt-4">
+          <SuggestionBanner task={task} />
+        </div>
+      )}
+      <ol className={cn('mt-5')}>
+        {items.map((item, i) => (
+          <ItemView key={item.id} item={item} task={task} last={i === items.length - 1} />
+        ))}
+      </ol>
     </>
   )
 }

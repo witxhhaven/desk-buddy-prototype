@@ -273,7 +273,7 @@ export function FileViewer({ file, onClose }: { file: TaskFile; onClose: () => v
       >
         <header className="flex items-center gap-3 border-b border-line px-5 py-3">
           <span className="flex size-9 items-center justify-center rounded-lg bg-surface">
-            <ArtifactIcon artifact={artifact} className="size-5" />
+            <ArtifactIcon artifact={artifact} name={file.name} className="size-5" />
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2">

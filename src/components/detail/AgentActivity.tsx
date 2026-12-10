@@ -34,7 +34,6 @@ export function AgentActivityBody({ task }: { task: Task }) {
   const navigate = useNavigate()
   const sendAndComplete = useApp((s) => s.sendAndComplete)
   const approve = useApp((s) => s.approveArtifact)
-  const editReply = useApp((s) => s.editReply)
   const flow = getFlow(task)
   const ui = agentUi(task)
   const openChat = () => task.agent.chatId && navigate(`/chat/${task.agent.chatId}`)
@@ -96,7 +95,6 @@ export function AgentActivityBody({ task }: { task: Task }) {
           <DraftReplyCard
             task={task}
             reply={getReply(task, flow)}
-            onEdit={flow.singleReview ? undefined : (body) => editReply(task.id, body)}
             actions={
               <>
                 <Button variant="primary" size="sm" onClick={() => sendAndComplete(task.id)}>
