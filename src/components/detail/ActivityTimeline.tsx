@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { getPerson } from '../../data/people'
 import { formatStamp } from '../../lib/time'
 import { cn } from '../../lib/utils'
-import type { ActivityItem, Task } from '../../types'
+import type { ActivityItem, SourceId, Task } from '../../types'
 import { Avatar, DeskAvatar } from '../ui/Avatar'
 import { TaskFileChip } from '../files/TaskFileChip'
 import { Chip, FileChip, SourceChip } from '../ui/Chip'
@@ -103,7 +103,7 @@ function ItemView({ item, task, last }: { item: ActivityItem; task: Task; last: 
           actor="Desk"
           verb={
             <>
-              sent your reply to {item.to} in <Chip tone="neutral">{item.channel}</Chip> and marked as complete
+              sent your reply to {item.to} in <SourceChip source={channelSource(item.channel)} /> and marked as complete
             </>
           }
         >
@@ -133,6 +133,14 @@ function ItemView({ item, task, last }: { item: ActivityItem; task: Task; last: 
         </Row>
       )
   }
+}
+
+/** Reply channels are stored as labels ('Outlook', 'Teams', 'Slack'); show them with the same chip as source messages. */
+function channelSource(channel: string): SourceId {
+  const c = channel.toLowerCase()
+  if (c.startsWith('teams')) return 'teams'
+  if (c.startsWith('slack') || c.startsWith('#')) return 'slack'
+  return 'outlook'
 }
 
 export function ActivityTimeline({ task, newestFirst }: { task: Task; newestFirst: boolean }) {
