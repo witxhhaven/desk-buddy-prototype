@@ -3,14 +3,14 @@ import { byWhen, dayMonth, dayMonthCompact, DEMO_DATE, dueIso, formatDay, isoWor
 /**
  * The scenario's dates, laid out around the real today so the mock data always reads naturally.
  * Deadlines are calendar days from today (moved off weekends) and give a fixed mix:
- * 1 overdue, 2 due within 3 days, the rest later. Past events use working days.
+ * 1 overdue, 3 due within 3 days (T036 always due today), the rest later. Past events use working days.
  */
 export const DUE = {
   T035: dueIso(-1), // the one overdue task
   T042: dueIso(5),
   T038: dueIso(2),
   T041: dueIso(3),
-  T036: dueIso(6),
+  T036: dueIso(0), // due today; on a weekend, the Monday after
   T039: dueIso(8),
   T033: dueIso(10),
   // Scan pool

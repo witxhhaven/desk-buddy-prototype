@@ -65,7 +65,7 @@ export function DetailsCard({ task }: { task: Task }) {
               />
             </Field>
             <Field label="Assigned date">{formatDay(task.assignedDate)}</Field>
-            <Field label="Found">{formatDayTime(task.foundAt).replace(' · ', ', ')}</Field>
+            <Field label={task.createdBy === 'me' ? 'Added' : 'Found'}>{formatDayTime(task.foundAt).replace(' · ', ', ')}</Field>
           </dl>
 
           <div className="mt-3 border-t border-line pt-3">

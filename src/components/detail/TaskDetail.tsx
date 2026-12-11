@@ -153,7 +153,7 @@ export function TaskDetailDrawerContent({ task, onClose }: { task: Task; onClose
       <div className="mt-4 empty:hidden">
         <FilesCard task={task} />
       </div>
-      <div className="mt-10">
+      <div className="mt-12">
         <ActivitySection task={task} />
       </div>
     </div>

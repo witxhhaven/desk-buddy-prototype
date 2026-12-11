@@ -42,11 +42,11 @@ export function taskFiles(task: Task): TaskFile[] {
 
   const source = task.activity.find((a) => a.kind === 'source_message')
   if (source?.kind === 'source_message') {
-    const who = getPerson(source.personId).shortName
+    const who = source.personId === 'me' ? 'your' : `${getPerson(source.personId).shortName}'s`
     for (const name of source.attachments ?? []) {
       const preset = flow.sourceFiles?.[name] ?? SOURCE_FILES[name]
       if (preset) {
-        files.push({ id: `src-${name}`, name, artifact: preset, origin: 'source', blank: false, meta: `From ${who}'s ${SOURCE_NOUN[source.source] ?? 'message'} · original` })
+        files.push({ id: `src-${name}`, name, artifact: preset, origin: 'source', blank: false, meta: `From ${who} ${SOURCE_NOUN[source.source] ?? 'message'} · original` })
         continue
       }
       // Only spreadsheets share the flow's structure; other attachments (transcripts, drafts) have no preview.
@@ -58,7 +58,7 @@ export function taskFiles(task: Task): TaskFile[] {
         artifact: { ...flow.artifact, fileName: name } as Artifact,
         origin: 'source',
         blank,
-        meta: `From ${who}'s ${SOURCE_NOUN[source.source] ?? 'message'}${blank ? ' · blank template' : ' · original'}`,
+        meta: `From ${who} ${SOURCE_NOUN[source.source] ?? 'message'}${blank ? ' · blank template' : ' · original'}`,
       })
     }
   }
