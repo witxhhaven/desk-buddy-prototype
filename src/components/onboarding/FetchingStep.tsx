@@ -8,11 +8,33 @@ import { ProgressBar } from '../ui/Spinner'
 import { InfoCallout, OnboardingCard } from './OnboardingCard'
 
 const FOUND_PER_SOURCE: Record<Source['id'], number> = {
-  outlook: 5,
-  teams: 4,
+  outlook: 3,
+  teams: 2,
   slack: 2,
   calendar: 1,
-  'meeting-notes': 2,
+  'meeting-notes': 1,
+}
+
+/** The scan always ends at the 9 tasks on the list, whichever sources are connected. */
+const TOTAL_FOUND = 9
+
+/** Splits TOTAL_FOUND across the connected sources in proportion to FOUND_PER_SOURCE. */
+function foundCounts(ids: Source['id'][]): number[] {
+  const weights = ids.map((id) => FOUND_PER_SOURCE[id])
+  const sum = weights.reduce((a, b) => a + b, 0) || 1
+  const raw = weights.map((w) => (w * TOTAL_FOUND) / sum)
+  const counts = raw.map(Math.floor)
+  let left = TOTAL_FOUND - counts.reduce((a, b) => a + b, 0)
+  raw
+    .map((r, i) => [r - Math.floor(r), i] as const)
+    .sort((a, b) => b[0] - a[0])
+    .forEach(([, i]) => {
+      if (left > 0) {
+        counts[i]++
+        left--
+      }
+    })
+  return counts
 }
 
 function joinNames(names: string[]) {
@@ -43,9 +65,10 @@ export function FetchingStep({ onSkip }: { onSkip: () => void }) {
   const readShare = 0.85 / Math.max(1, sources.length)
   let label = 'Removing duplicates…'
   let found = 0
+  const counts = foundCounts(sources.map((x) => x.id))
   for (let i = 0; i < sources.length; i++) {
     const start = i * readShare
-    const n = FOUND_PER_SOURCE[sources[i].id]
+    const n = counts[i]
     if (progress < start + readShare) {
       label = `Reading ${sources[i].shortName}…`
       found += Math.floor(n * Math.max(0, (progress - start) / readShare))
