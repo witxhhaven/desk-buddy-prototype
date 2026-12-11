@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, 
 import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
 import { deadlineTone, formatDate, formatDay, formatTime, isoDay, toIso } from '../../lib/time'
 import { cn } from '../../lib/utils'
+import { confirmDelete } from '../../store/confirmStore'
 import { useApp } from '../../store/appStore'
 import { toast } from '../../store/toastStore'
 import type { Task } from '../../types'
@@ -144,7 +145,7 @@ function DayCard({
                   icon={<Trash2 className="size-4 text-red-600" />}
                   onClick={() => {
                     close()
-                    deleteTask(task.id)
+                    confirmDelete([task.title], () => deleteTask(task.id))
                   }}
                 >
                   <span className="text-red-600">Delete</span>

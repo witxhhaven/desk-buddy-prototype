@@ -4,6 +4,7 @@ import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
 import { deadlineHint, deadlineTone, formatDate, formatDay, formatTime } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
+import { confirmDelete } from '../../store/confirmStore'
 import type { Task } from '../../types'
 import { Avatar } from '../ui/Avatar'
 import { Button, IconButton } from '../ui/Button'
@@ -159,7 +160,7 @@ export function TaskRow({
           </>
         )}
         <Tooltip content="Delete task">
-          <IconButton label="Delete task" title="" tone="danger" onClick={() => deleteTask(task.id)}>
+          <IconButton label="Delete task" title="" tone="danger" onClick={() => confirmDelete([task.title], () => deleteTask(task.id))}>
             <Trash2 className="size-4" />
           </IconButton>
         </Tooltip>

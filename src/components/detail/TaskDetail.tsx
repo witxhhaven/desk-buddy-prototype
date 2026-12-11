@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight, Check, PanelRightOpen, Star, Trash2, X } from 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cn } from '../../lib/utils'
+import { confirmDelete } from '../../store/confirmStore'
 import { useApp } from '../../store/appStore'
 import type { Task } from '../../types'
 import { AgentButton } from '../tasks/AgentButton'
@@ -43,10 +44,12 @@ function DetailActions({ task, onDeleted }: { task: Task; onDeleted: () => void 
       <IconButton
         label="Delete task"
         tone="danger"
-        onClick={() => {
-          deleteTask(task.id)
-          onDeleted()
-        }}
+        onClick={() =>
+          confirmDelete([task.title], () => {
+            deleteTask(task.id)
+            onDeleted()
+          })
+        }
       >
         <Trash2 className="size-4" />
       </IconButton>

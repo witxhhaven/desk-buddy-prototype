@@ -13,6 +13,7 @@ import { Button } from '../components/ui/Button'
 import { Drawer } from '../components/ui/Overlay'
 import { useTaskFilters } from '../hooks/useTaskFilters'
 import { completedTasks, openTasks, useApp, visibleTasks } from '../store/appStore'
+import { confirmDelete } from '../store/confirmStore'
 import { toast } from '../store/toastStore'
 import type { SourceId } from '../types'
 
@@ -117,14 +118,18 @@ export function TasksPage() {
       })
       selection.clear()
     },
-    del: () => {
-      selected.forEach((id) => deleteTask(id, true))
-      toast({
-        text: `${selected.length} tasks deleted`,
-        action: { label: 'Undo', onClick: () => selected.forEach(restoreTask) },
-      })
-      selection.clear()
-    },
+    del: () =>
+      confirmDelete(
+        tasks.filter((t) => selected.includes(t.id)).map((t) => t.title),
+        () => {
+          selected.forEach((id) => deleteTask(id, true))
+          toast({
+            text: selected.length === 1 ? 'Task deleted' : `${selected.length} tasks deleted`,
+            action: { label: 'Undo', onClick: () => selected.forEach(restoreTask) },
+          })
+          selection.clear()
+        },
+      ),
   }
 
   const empty = filters.active ? (

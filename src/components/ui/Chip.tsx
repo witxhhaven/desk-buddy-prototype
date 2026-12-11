@@ -1,3 +1,4 @@
+import { File, FileImage, FileSpreadsheet, FileText, Presentation } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/utils'
 import type { Chip as ChipT, SourceId } from '../../types'
@@ -34,6 +35,17 @@ export function SourceChip({ source, className }: { source: SourceId; className?
   )
 }
 
+/** Icon and tint for a file chip, from the extension in its name. */
+function fileIcon(name: string) {
+  const ext = name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? ''
+  if (['xlsx', 'xls', 'csv'].includes(ext)) return { Icon: FileSpreadsheet, tint: 'text-green-700' }
+  if (['docx', 'doc'].includes(ext)) return { Icon: FileText, tint: 'text-sky-700' }
+  if (['pptx', 'ppt'].includes(ext)) return { Icon: Presentation, tint: 'text-orange-600' }
+  if (ext === 'pdf') return { Icon: FileText, tint: 'text-red-600' }
+  if (['png', 'jpg', 'jpeg', 'gif'].includes(ext)) return { Icon: FileImage, tint: 'text-fuchsia-700' }
+  return { Icon: File, tint: 'text-ink-500' }
+}
+
 export function FileChip({
   name,
   suffix,
@@ -46,6 +58,8 @@ export function FileChip({
   /** Makes the chip a button that opens the file preview. */
   onClick?: () => void
 }) {
+  const { Icon, tint } = fileIcon(name)
+  const icon = <Icon className={cn('size-3.5 shrink-0', tint)} aria-hidden />
   if (onClick) {
     return (
       <button
@@ -56,17 +70,19 @@ export function FileChip({
         }}
         title={`Preview ${name}`}
         className={cn(
-          'group/file inline-flex items-center gap-1.5 rounded bg-white px-2 py-0.5 text-xs text-ink-700 ring-1 ring-line ring-inset transition-colors hover:bg-brand-50 hover:text-brand-700 hover:underline hover:ring-brand-200',
+          'group/file inline-flex items-center gap-1.5 rounded-md bg-white py-1 pr-2.5 pl-2 text-xs text-ink-700 ring-1 ring-line ring-inset transition-colors hover:bg-brand-50 hover:text-brand-700 hover:underline hover:ring-brand-200',
           className,
         )}
       >
+        {icon}
         {name}
         {suffix && <span className="text-ink-500">· {suffix}</span>}
       </button>
     )
   }
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded bg-surface px-2 py-0.5 text-xs text-ink-700 ring-1 ring-line ring-inset', className)}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-md bg-surface py-1 pr-2.5 pl-2 text-xs text-ink-700 ring-1 ring-line ring-inset', className)}>
+      {icon}
       {name}
       {suffix && <span className="text-ink-500">· {suffix}</span>}
     </span>

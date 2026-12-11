@@ -4,6 +4,7 @@ import { Outlet, useLocation } from 'react-router'
 import { cn } from '../../lib/utils'
 import { Sidebar } from './Sidebar'
 import { Toaster } from '../ui/Toaster'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { DemoPanel } from '../demo/DemoPanel'
 
 /**
@@ -47,6 +48,7 @@ export function AppShell() {
         </div>
       </main>
       <Toaster />
+      <ConfirmDialog />
       <DemoPanel />
     </div>
   )

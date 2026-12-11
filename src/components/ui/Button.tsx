@@ -10,6 +10,7 @@ export type ButtonVariant =
   | 'review' // amber "Ready to review"
   | 'success' // green "Completed"
   | 'link'
+  | 'danger' // filled red, for confirming a delete
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700 disabled:bg-brand-300',
@@ -20,6 +21,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   review: 'bg-amber-50 text-amber-800 border border-amber-50 hover:bg-amber-100',
   success: 'bg-green-600 text-white hover:bg-green-700',
   link: 'text-brand-600 hover:text-brand-700 hover:underline px-0',
+  danger: 'bg-red-600 text-white hover:bg-red-700',
 }
 
 const SIZES = {

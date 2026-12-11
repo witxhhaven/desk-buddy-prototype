@@ -3,12 +3,17 @@ import { X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { IconButton } from './Button'
 
-function useEscape(onClose: () => void) {
+/** `underModals`: leave Escape to a modal open on top (e.g. the delete confirmation over the drawer). */
+function useEscape(onClose: () => void, underModals = false) {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (underModals && document.querySelector('[role="dialog"][aria-modal]')) return
+      onClose()
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose, underModals])
 }
 
 /** Centered modal with a scrim, like the Scan settings modal (UT-20). */
@@ -55,7 +60,7 @@ export function Modal({
 
 /** Right-hand drawer with a scrim over the main area (task details, UT-06). */
 export function Drawer({ onClose, children, width = 'w-[640px]' }: { onClose: () => void; children: ReactNode; width?: string }) {
-  useEscape(onClose)
+  useEscape(onClose, true)
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
       <div className="absolute inset-0 bg-ink-900/10 animate-fade-in" onClick={onClose} aria-hidden />
