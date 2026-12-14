@@ -3,6 +3,7 @@ import { BrowserRouter, HashRouter, Navigate, Route, useNavigate } from 'react-r
 import { DelayedRoutes } from './components/layout/RouteLoadingOverlay'
 import { HASH_ROUTER } from './lib/nav'
 import { AppShell } from './components/layout/AppShell'
+import { Blackout } from './components/demo/Blackout'
 import { setNavigator } from './lib/nav'
 import { ChatPage } from './pages/ChatPage'
 import { HomePage } from './pages/HomePage'
@@ -36,6 +37,7 @@ export default function App() {
   return (
     <Router>
       <NavigatorBridge />
+      <Blackout />
       <DelayedRoutes>
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />

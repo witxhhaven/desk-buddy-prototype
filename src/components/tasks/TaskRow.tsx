@@ -1,6 +1,7 @@
 import { Check, RotateCcw, Star, Trash2 } from 'lucide-react'
 import { getPerson } from '../../data/people'
-import { deadlineRelative, deadlineTone, formatDate, formatDay, formatTime } from '../../lib/time'
+import { DEADLINE_TONE_CLASS } from '../../lib/deadline'
+import { deadlineHint, deadlineTone, formatDate, formatDay, formatTime } from '../../lib/time'
 import { cn } from '../../lib/utils'
 import { useApp } from '../../store/appStore'
 import { confirmDelete } from '../../store/confirmStore'
@@ -20,25 +21,21 @@ import { AgentButton } from './AgentButton'
 export const ROW_GRID =
   'grid grid-cols-[40px_28px_minmax(0,1fr)] items-center gap-x-2 @min-[680px]:grid-cols-[40px_28px_minmax(0,1fr)_110px_56px_236px]'
 
-/** Two lines: relative label (red when overdue, amber when due today) over the date in grey. */
 export function DeadlineCell({ task }: { task: Task }) {
   if (task.status === 'completed' && task.completedAt) {
     return <span className="text-[13px] text-ink-500">{formatDate(task.completedAt)}</span>
   }
-  if (!task.deadline) return <span className="text-[13px] font-medium text-ink-400">No date</span>
   const tone = deadlineTone(task.deadline)
-  const today = deadlineRelative(task.deadline) === 'Due today'
+  const label = (
+    <span tabIndex={task.deadline ? 0 : undefined} className={cn('rounded text-[13px] font-medium whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-brand-500', DEADLINE_TONE_CLASS[tone])}>
+      {task.deadline ? formatDate(task.deadline) : 'No date'}
+    </span>
+  )
+  if (!task.deadline) return label
+  // Wrapped so the tooltip centres on the date, not on the whole grid cell.
   return (
-    <div className="leading-tight whitespace-nowrap">
-      <div
-        className={cn(
-          'text-[13px] font-semibold',
-          tone === 'overdue' ? 'text-red-700' : today ? 'text-orange-600' : 'text-ink-900',
-        )}
-      >
-        {deadlineRelative(task.deadline)}
-      </div>
-      <div className="mt-0.5 text-xs text-ink-500">{formatDate(task.deadline)}</div>
+    <div>
+      <Tooltip content={deadlineHint(task.deadline)}>{label}</Tooltip>
     </div>
   )
 }
