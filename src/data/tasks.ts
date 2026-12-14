@@ -1,3 +1,4 @@
+import { ME_FIRST } from '../lib/userName'
 import type { ActivityItem, AgentRun, Chip, SourceId, Task } from '../types'
 import { atWork, formatDay } from '../lib/time'
 import { byWhen, dayMonth, DUE, EVENT, FILE, FY, LAST_MONTH, NEXT_FY, weekday, weekdayLong } from './dates'
@@ -39,6 +40,7 @@ interface SeedInput {
 const VERB: Record<SourceId, string> = {
   outlook: 'emailed you in',
   teams: 'messaged you in',
+  google: 'emailed you in',
   slack: 'posted in',
   calendar: 'invited you in',
   'meeting-notes': 'asked in',
@@ -48,6 +50,7 @@ const VERB: Record<SourceId, string> = {
 const NOUN: Record<SourceId, string> = {
   outlook: 'email',
   teams: 'Teams message',
+  google: 'email',
   slack: 'Slack thread',
   calendar: 'meeting invite',
   'meeting-notes': 'meeting notes',
@@ -188,7 +191,7 @@ function followUps(): Record<string, ActivityItem[]> {
           personId: 'marcus',
           source: 'teams',
           verb: 'replied in',
-          quote: `Hi Alvin, ${FY} marketing actuals as of ${dayMonth(EVENT.financeAsOf)}: $253k spent of the $300k budget (84%). Digital ads $112k, events and roadshows $64k, video production $50k, print $18k, translation $9k.`,
+          quote: `Hi ${ME_FIRST}, ${FY} marketing actuals as of ${dayMonth(EVENT.financeAsOf)}: $253k spent of the $300k budget (84%). Digital ads $112k, events and roadshows $64k, video production $50k, print $18k, translation $9k.`,
           at: atWork(-1, 15, 30),
         },
         { text: "linked Marcus's figures to this task", chip: { label: 'Finance figures received · $253k spent', tone: 'green' } },
@@ -224,7 +227,7 @@ export function initialTasks(): Task[] {
       foundAt: atWork(-3, 10, 30),
       tag: 'Finance',
       context: `“Could you send me the SupportGo ${NEXT_FY} budget estimates? Need them before committee on ${byWhen(DUE.T038)}.”`,
-      quote: `Hi Alvin, could you send me the SupportGo ${NEXT_FY} budget estimates with the new vendor contract rate? Need them before committee on ${byWhen(DUE.T038)}.`,
+      quote: `Hi ${ME_FIRST}, could you send me the SupportGo ${NEXT_FY} budget estimates with the new vendor contract rate? Need them before committee on ${byWhen(DUE.T038)}.`,
       attachments: [FILE.budgetV1],
       extraActivity: [
         {
@@ -251,7 +254,7 @@ export function initialTasks(): Task[] {
       context: '“Can you write up a short PRD for save-and-continue before we commit it to Q1?”',
       isNew: true,
       verb: 'asked in the weekly sync on',
-      quote: `Alvin — residents keep losing their applications when they get logged out. Can you write up a short PRD for save-and-continue before we commit it to Q1? Problem, success measures and rough timeline. I want to take it to ${weekdayLong(DUE.T041)}’s meeting.`,
+      quote: `${ME_FIRST} — residents keep losing their applications when they get logged out. Can you write up a short PRD for save-and-continue before we commit it to Q1? Problem, success measures and rough timeline. I want to take it to ${weekdayLong(DUE.T041)}’s meeting.`,
       attachments: ['Weekly sync – transcript.docx'],
     }),
     seedTask({
@@ -268,7 +271,7 @@ export function initialTasks(): Task[] {
       context: `“Can you send Q4 headcount for the SupportGo team by squad by ${byWhen(DUE.T042)}?”`,
       isNew: true,
       fromScan: true, // found by this morning's scan, so it carries the NEW label
-      quote: `Hi Alvin, HR is finalising the Q4 manpower report. Can you send the SupportGo team’s headcount by ${byWhen(DUE.T042)}? By squad is enough.`,
+      quote: `Hi ${ME_FIRST}, HR is finalising the Q4 manpower report. Can you send the SupportGo team’s headcount by ${byWhen(DUE.T042)}? By squad is enough.`,
       attachments: ['Q4_manpower_template.xlsx'],
     }),
     seedTask({
@@ -283,7 +286,7 @@ export function initialTasks(): Task[] {
       tag: 'Product',
       context: '“Residents are being logged out mid-application since 3.1. Could someone look into this?”',
       isNew: true,
-      quote: '@Alvin we are receiving a number of complaints from residents being logged out of SupportGo mid-application since the 3.1 release. Could someone look into this?',
+      quote: `@${ME_FIRST} we are receiving a number of complaints from residents being logged out of SupportGo mid-application since the 3.1 release. Could someone look into this?`,
       attachments: [FILE.complaints],
     }),
     seedTask({
@@ -297,7 +300,7 @@ export function initialTasks(): Task[] {
       foundAt: atWork(-4, 10, 30),
       tag: 'Product',
       context: `“Can you update the Q1–Q2 roadmap for steering committee by ${byWhen(DUE.T035)}?”`,
-      quote: `Hi Alvin, can you update the SupportGo Q1–Q2 roadmap for next week’s steering committee by ${byWhen(DUE.T035)}? Please include save-and-continue and the payment gateway.`,
+      quote: `Hi ${ME_FIRST}, can you update the SupportGo Q1–Q2 roadmap for next week’s steering committee by ${byWhen(DUE.T035)}? Please include save-and-continue and the payment gateway.`,
       attachments: ['SupportGo_roadmap_Q1-Q2_v3.xlsx'],
     }),
     seedTask({
@@ -311,7 +314,7 @@ export function initialTasks(): Task[] {
       foundAt: atWork(-2, 10, 15),
       tag: 'Finance',
       context: `“Could you prepare a short report on the ${FY} marketing budget utilisation by ${byWhen(DUE.T036)}?”`,
-      quote: `Hi Alvin, could you prepare a short report on the utilisation of the SupportGo marketing budget in ${FY} by ${byWhen(DUE.T036)}? Finance has not provided the spend figures yet. Marcus in Finance should have the latest numbers.`,
+      quote: `Hi ${ME_FIRST}, could you prepare a short report on the utilisation of the SupportGo marketing budget in ${FY} by ${byWhen(DUE.T036)}? Finance has not provided the spend figures yet. Marcus in Finance should have the latest numbers.`,
       attachments: [FILE.marketingAllocation],
       extraActivity: [
         {
@@ -345,7 +348,7 @@ export function initialTasks(): Task[] {
           personId: 'me',
           source: 'manual',
           verb: 'added a note',
-          quote: `Action from the steering meeting: Alvin to send the top risks for the January grant launch, including the login issue, by ${formatDay(DUE.T033)}.`,
+          quote: `Action from the steering meeting: ${ME_FIRST} to send the top risks for the January grant launch, including the login issue, by ${formatDay(DUE.T033)}.`,
           attachments: [FILE.steeringNotes],
         },
       ],
@@ -359,7 +362,7 @@ export function initialTasks(): Task[] {
       deadline: DUE.T039,
       requestedAt: atWork(-2, 8, 42),
       foundAt: atWork(-2, 9, 0),
-      quote: `Hi Alvin, could you send me about 5 slides on SupportGo for ${weekdayLong(EVENT.townhall)}’s townhall by ${byWhen(DUE.T039)}? Please cover what the team delivered this year and what is next.`,
+      quote: `Hi ${ME_FIRST}, could you send me about 5 slides on SupportGo for ${weekdayLong(EVENT.townhall)}’s townhall by ${byWhen(DUE.T039)}? Please cover what the team delivered this year and what is next.`,
       tag: 'Comms',
       context: `“Could you send me about 5 slides on SupportGo for ${weekdayLong(EVENT.townhall)}’s townhall?”`,
     }),
@@ -379,7 +382,7 @@ export function initialTasks(): Task[] {
       context: `“Can you confirm the acceptance criteria for the eligibility checker before sprint planning ${byWhen(DUE.T046)}?”`,
       isNew: true,
       fromScan: true,
-      quote: `Hi Alvin, I’ve written up the user stories for the eligibility checker. Can you confirm the acceptance criteria before sprint planning on ${byWhen(DUE.T046)}?`,
+      quote: `Hi ${ME_FIRST}, I’ve written up the user stories for the eligibility checker. Can you confirm the acceptance criteria before sprint planning on ${byWhen(DUE.T046)}?`,
     }),
     // ---- Completed ----
     seedTask({
@@ -466,7 +469,7 @@ export function scanPool(): Task[] {
       context: `“Can you confirm you’re ok with the 99.5% uptime clause by ${byWhen(DUE.T044)}?”`,
       isNew: true,
       fromScan: true,
-      quote: `Hi Alvin, attached are the revised SLA terms for the SupportGo hosting renewal. Can you confirm you’re ok with the 99.5% uptime clause by ${byWhen(DUE.T044)}?`,
+      quote: `Hi ${ME_FIRST}, attached are the revised SLA terms for the SupportGo hosting renewal. Can you confirm you’re ok with the 99.5% uptime clause by ${byWhen(DUE.T044)}?`,
       attachments: ['SLA_terms_rev2.pdf'],
     }),
     seedTask({
@@ -483,7 +486,7 @@ export function scanPool(): Task[] {
       context: `“How many from your squad are attending the year-end lunch? I need numbers by ${byWhen(DUE.T045)}.”`,
       isNew: true,
       fromScan: true,
-      quote: `Hi Alvin, how many from your squad are attending the year-end lunch? I need numbers by ${byWhen(DUE.T045)}.`,
+      quote: `Hi ${ME_FIRST}, how many from your squad are attending the year-end lunch? I need numbers by ${byWhen(DUE.T045)}.`,
     }),
   ]
 }

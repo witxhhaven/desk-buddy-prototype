@@ -7,7 +7,7 @@ export const INITIAL_SOURCES: Source[] = [
     shortName: 'Outlook',
     chipLabel: 'Outlook',
     description: 'Emails and calendar meetings',
-    status: 'connected',
+    status: 'disconnected',
   },
   {
     id: 'teams',
@@ -15,7 +15,15 @@ export const INITIAL_SOURCES: Source[] = [
     shortName: 'Teams chat',
     chipLabel: 'Teams chat',
     description: 'Chats and channels you are in',
-    status: 'connected',
+    status: 'disconnected',
+  },
+  {
+    id: 'google',
+    name: 'Google Workspace',
+    shortName: 'Google Workspace',
+    chipLabel: 'Gmail',
+    description: 'Gmail, Calendar and Chat',
+    status: 'disconnected',
   },
   {
     id: 'slack',
@@ -30,6 +38,7 @@ export const INITIAL_SOURCES: Source[] = [
 export const SOURCE_LABEL: Record<SourceId, string> = {
   outlook: 'Outlook',
   teams: 'Teams chat',
+  google: 'Gmail',
   slack: 'Slack',
   calendar: 'Calendar',
   'meeting-notes': 'Meeting notes',

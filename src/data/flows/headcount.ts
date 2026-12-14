@@ -1,3 +1,4 @@
+import { ME_FIRST } from '../../lib/userName'
 import type { AgentFlow, Artifact } from '../../types'
 import { isoWork } from '../../lib/time'
 import { dayMonth, DUE, formatDay } from '../dates'
@@ -29,7 +30,7 @@ const revisedArtifact: Artifact = {
 }
 
 const replyBody = (total: number, extra: string) =>
-  `Hi Jia Hui,\n\nAttached is the Q4 manpower template for the SupportGo product team, with headcount by squad (${total} in total${extra}). Let me know if you need anything else.\n\nThanks,\nAlvin`
+  `Hi Jia Hui,\n\nAttached is the Q4 manpower template for the SupportGo product team, with headcount by squad (${total} in total${extra}). Let me know if you need anything else.\n\nThanks,\n${ME_FIRST}`
 
 export const headcountFlow: AgentFlow = {
   suggestion: 'the Q4 headcount for your product team and draft your reply',

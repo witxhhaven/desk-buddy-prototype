@@ -1,3 +1,4 @@
+import { ME_FIRST } from '../../lib/userName'
 import type { AgentFlow, Artifact } from '../../types'
 import { BASELINE_MONTH, DUE, EVENT, formatDay, LAST_MONTH, weekdayLong } from '../dates'
 
@@ -50,7 +51,7 @@ const revised: Artifact = {
 }
 
 const body = (file: string) =>
-  `Hi Daniel,\n\nAttached is a short PRD for "Save and continue later" for ${weekdayLong(DUE.T041)}'s meeting. It covers the problem, success measures, requirements and a timeline to launch with 3.4 in April.\n\nThe main ask is to confirm it goes into the Q1 roadmap for the Applications squad.\n\nBest,\nAlvin\n\n(${file})`
+  `Hi Daniel,\n\nAttached is a short PRD for "Save and continue later" for ${weekdayLong(DUE.T041)}'s meeting. It covers the problem, success measures, requirements and a timeline to launch with 3.4 in April.\n\nThe main ask is to confirm it goes into the Q1 roadmap for the Applications squad.\n\nBest,\n${ME_FIRST}\n\n(${file})`
 
 export const savedDraftsPrdFlow: AgentFlow = {
   suggestion: 'a first draft of the PRD from the weekly sync notes',

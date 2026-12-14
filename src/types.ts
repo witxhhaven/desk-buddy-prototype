@@ -1,6 +1,6 @@
 // Core domain types for the Desk Buddy prototype.
 
-export type SourceId = 'outlook' | 'teams' | 'slack' | 'calendar' | 'meeting-notes' | 'manual'
+export type SourceId = 'outlook' | 'teams' | 'google' | 'slack' | 'calendar' | 'meeting-notes' | 'manual'
 
 export type ConnectionStatus = 'connected' | 'disconnected' | 'expired' | 'connecting'
 

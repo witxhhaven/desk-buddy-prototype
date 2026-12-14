@@ -1,10 +1,11 @@
+import { ME_FULL, ME_INITIALS } from '../lib/userName'
 import type { Person } from '../types'
 
 /** All names are fictional mock data. "me" is the signed-in user from the wireframes. */
 export const ME_ID = 'me'
 
 export const PEOPLE: Person[] = [
-  { id: ME_ID, name: 'Alvin Leu', shortName: 'You', initials: 'AL', role: 'Product Manager, SupportGo' },
+  { id: ME_ID, name: ME_FULL, shortName: 'You', initials: ME_INITIALS, role: 'Product Manager, SupportGo' },
   { id: 'jiahui', name: 'Jia Hui Tan', shortName: 'Jia Hui', initials: 'JH', role: 'HR Business Partner' },
   { id: 'marcus', name: 'Marcus Teo', shortName: 'Marcus', initials: 'MT', role: 'Finance Manager' },
   { id: 'daniel', name: 'Daniel Rahman', shortName: 'Daniel', initials: 'DR', role: 'Director, Digital Services' },

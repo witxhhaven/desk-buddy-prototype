@@ -1,3 +1,4 @@
+import { ME_FIRST } from '../../lib/userName'
 import type { AgentFlow, Artifact } from '../../types'
 import { DUE, formatDay } from '../dates'
 
@@ -25,7 +26,7 @@ const revised: Artifact = {
 }
 
 const body = (extra: string) =>
-  `Hi Daniel,\n\nAttached is the updated Q1–Q2 roadmap for SupportGo for the steering committee. Save and continue later and the new payment gateway lead Q1${extra}.\n\nHappy to walk the committee through it.\n\nThanks,\nAlvin`
+  `Hi Daniel,\n\nAttached is the updated Q1–Q2 roadmap for SupportGo for the steering committee. Save and continue later and the new payment gateway lead Q1${extra}.\n\nHappy to walk the committee through it.\n\nThanks,\n${ME_FIRST}`
 
 export const roadmapFlow: AgentFlow = {
   suggestion: 'updating the roadmap and drafting your note to Daniel',

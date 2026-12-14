@@ -1,3 +1,4 @@
+import { ME_FIRST, ME_FULL } from '../lib/userName'
 import type { Artifact } from '../types'
 import { dayMonth, DUE, EVENT, FILE, FY, formatDay, NEXT_FY, weekdayLong } from './dates'
 
@@ -15,7 +16,7 @@ const doc = (fileName: string, heading: string, sections: { title: string; bulle
  */
 export const SOURCE_FILES: Record<string, Artifact> = {
   'Weekly sync – transcript.docx': doc('Weekly sync – transcript.docx', `SupportGo weekly sync · ${formatDay(EVENT.weeklySync)}`, [
-    { title: 'Attendees', bullets: ['Daniel Rahman (chair), Alvin Leu, Rachel Koh, Priya Nair'] },
+    { title: 'Attendees', bullets: [`Daniel Rahman (chair), ${ME_FULL}, Rachel Koh, Priya Nair`] },
     {
       title: 'Hotline feedback',
       bullets: [
@@ -27,10 +28,10 @@ export const SOURCE_FILES: Record<string, Artifact> = {
       title: 'Save and continue later',
       bullets: [
         'Daniel: “Even with the fix, people can’t finish in one go. We need save-and-continue.”',
-        `Daniel: “Alvin, can you write up a short PRD before we commit it to Q1? Problem, success measures, rough timeline. I want it for ${weekdayLong(DUE.T041)}.”`,
+        `Daniel: “${ME_FIRST}, can you write up a short PRD before we commit it to Q1? Problem, success measures, rough timeline. I want it for ${weekdayLong(DUE.T041)}.”`,
       ],
     },
-    { title: 'Actions', bullets: [`Alvin: PRD for save-and-continue, by ${formatDay(DUE.T041)}`, `Rachel: timeout fix in 3.1.1, ${dayMonth(EVENT.fix311)}`] },
+    { title: 'Actions', bullets: [`${ME_FIRST}: PRD for save-and-continue, by ${formatDay(DUE.T041)}`, `Rachel: timeout fix in 3.1.1, ${dayMonth(EVENT.fix311)}`] },
   ]),
 
   'SLA_terms_rev2.pdf': doc('SLA_terms_rev2.pdf', 'SupportGo hosting renewal · Service levels (rev 2)', [
@@ -64,7 +65,7 @@ export const SOURCE_FILES: Record<string, Artifact> = {
   [FILE.steeringNotes]: doc(FILE.steeringNotes, `SupportGo steering committee · ${formatDay(EVENT.steering)}`, [
     { title: 'Updates', bullets: [`3.1 released on ${dayMonth(EVENT.release31)} with live payment status.`, 'Grant for the new scheme opens in January.'] },
     { title: 'Risks discussed', bullets: ['New: residents logged out mid-application after 3.1.', 'Peak load when the new grant opens.'] },
-    { title: 'Actions', bullets: [`Alvin to send the top risks for the January grant launch, including the login issue, by ${formatDay(DUE.T033)}.`] },
+    { title: 'Actions', bullets: [`${ME_FIRST} to send the top risks for the January grant launch, including the login issue, by ${formatDay(DUE.T033)}.`] },
   ]),
 
   [FILE.budgetV1]: {

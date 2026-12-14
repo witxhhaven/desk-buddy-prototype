@@ -1,3 +1,4 @@
+import { ME_FIRST } from '../../lib/userName'
 import type { AgentFlow, Artifact, ReplyDraft, Task } from '../../types'
 import { byWhen, DUE } from '../dates'
 import { formatDay } from '../../lib/time'
@@ -47,9 +48,9 @@ export function getReviewedArtifact(task: Task, flow: AgentFlow = getFlow(task))
 /** Reply drafts for reply-only tasks: approvals, confirmations and nominations need an answer, not a document. */
 const REPLIES: Record<string, string> = {
   T044:
-    'Hi Wei Ming,\n\nThanks for the revised terms. We are ok with the 99.5% monthly uptime clause, provided planned maintenance stays outside 7am–11pm and the service credits in clause 8.2 stay as drafted.\n\nPlease send the final version for signing.\n\nThanks,\nAlvin',
+    `Hi Wei Ming,\n\nThanks for the revised terms. We are ok with the 99.5% monthly uptime clause, provided planned maintenance stays outside 7am–11pm and the service credits in clause 8.2 stay as drafted.\n\nPlease send the final version for signing.\n\nThanks,\n${ME_FIRST}`,
   T046:
-    `Hi Rachel,\n\nThanks for writing these up. The acceptance criteria for the eligibility checker look good, with 2 changes:\n• Show the result in plain language ("You may qualify for…"), not as a score.\n• Residents should be able to check without logging in. Only applying needs login.\n\nHappy for the squad to take it into sprint planning on ${byWhen(DUE.T046)}.\n\nThanks,\nAlvin`,
+    `Hi Rachel,\n\nThanks for writing these up. The acceptance criteria for the eligibility checker look good, with 2 changes:\n• Show the result in plain language ("You may qualify for…"), not as a score.\n• Residents should be able to check without logging in. Only applying needs login.\n\nHappy for the squad to take it into sprint planning on ${byWhen(DUE.T046)}.\n\nThanks,\n${ME_FIRST}`,
 }
 
 function buildGenericFlow(task: Task): AgentFlow {
@@ -67,7 +68,7 @@ function buildGenericFlow(task: Task): AgentFlow {
     subject: `Re: ${task.title}`,
     body:
       REPLIES[task.id] ??
-      `Hi ${replyTo},\n\nThanks for the note on "${task.title}". Confirming I've got this and will get back to you${task.deadline ? ` by ${formatDay(task.deadline)}` : ' shortly'}.\n\nThanks,\nAlvin`,
+      `Hi ${replyTo},\n\nThanks for the note on "${task.title}". Confirming I've got this and will get back to you${task.deadline ? ` by ${formatDay(task.deadline)}` : ' shortly'}.\n\nThanks,\n${ME_FIRST}`,
   }
 
   return {

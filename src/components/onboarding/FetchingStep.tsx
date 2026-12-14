@@ -10,6 +10,7 @@ import { InfoCallout, OnboardingCard } from './OnboardingCard'
 const FOUND_PER_SOURCE: Record<Source['id'], number> = {
   outlook: 3,
   teams: 2,
+  google: 2,
   slack: 2,
   calendar: 1,
   'meeting-notes': 1,
@@ -43,7 +44,7 @@ function joinNames(names: string[]) {
 }
 
 /** UT-04 · Fetching your tasks (can leave and come back) */
-export function FetchingStep({ onSkip }: { onSkip: () => void }) {
+export function FetchingStep() {
   const sources = useApp((s) => s.sources).filter((x) => x.status === 'connected')
   const startedAt = useApp((s) => s.onboarding.fetchStartedAt)
   const pausedAt = useApp((s) => s.onboarding.pausedAt ?? null)
@@ -80,15 +81,6 @@ export function FetchingStep({ onSkip }: { onSkip: () => void }) {
   return (
     <OnboardingCard
       title="Fetching your tasks…"
-      below={
-        <button
-          type="button"
-          onClick={onSkip}
-          className="text-[11px] text-ink-300 underline-offset-2 transition-colors hover:text-ink-500 hover:underline"
-        >
-          Skip and go to my tasks (prototype only)
-        </button>
-      }
       description={`Desk Buddy is scanning the last 7 days of ${joinNames(sources.map((s) => s.shortName))} for asks and deadlines.`}
     >
       {/* Prototype control: clicking the bar or the line under it pauses / resumes the scan. */}

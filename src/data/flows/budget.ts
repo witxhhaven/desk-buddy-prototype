@@ -1,3 +1,4 @@
+import { ME_FIRST } from '../../lib/userName'
 import type { AgentFlow, Artifact } from '../../types'
 import { isoWork } from '../../lib/time'
 import { byWhen, DUE, FILE, formatDay, NEXT_FY } from '../dates'
@@ -27,7 +28,7 @@ const revised: Artifact = {
 }
 
 const body = (total: string, line: string) =>
-  `Hi Marcus,\n\nAttached are the ${NEXT_FY} budget estimates for SupportGo (total $${total}k). ${line}\n\nHappy to walk the committee through it on ${byWhen(DUE.T038)}.\n\nThanks,\nAlvin`
+  `Hi Marcus,\n\nAttached are the ${NEXT_FY} budget estimates for SupportGo (total $${total}k). ${line}\n\nHappy to walk the committee through it on ${byWhen(DUE.T038)}.\n\nThanks,\n${ME_FIRST}`
 
 export const budgetFlow: AgentFlow = {
   suggestion: 'updating the SupportGo budget sheet and drafting your reply to Marcus',

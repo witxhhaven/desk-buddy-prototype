@@ -1,9 +1,10 @@
+import { ME_FIRST, ME_FULL } from '../../lib/userName'
 import type { AgentFlow, Artifact } from '../../types'
 import { byWhen, dayMonth, DUE, EVENT, formatDay, LUNCH_LEAVE } from '../dates'
 
 /** T045: Sarah's year-end lunch headcount. Desk builds a name list from the lunch poll and team calendar. */
 const rows = [
-  { label: 'Alvin Leu', value: 1 },
+  { label: `${ME_FULL}`, value: 1 },
   { label: 'Nur Aisyah Rahim', value: 1, note: 'Halal' },
   { label: 'Kelvin Tan', value: 1 },
   { label: 'Grace Lim', value: 1, note: 'Vegetarian' },
@@ -26,7 +27,7 @@ const artifact: Artifact = {
 
 const revisedArtifact: Artifact = {
   ...artifact,
-  rows: rows.map((r) => (r.flagged ? { label: r.label, value: 1, note: 'Counted in, per Alvin' } : r)),
+  rows: rows.map((r) => (r.flagged ? { label: r.label, value: 1, note: `Counted in, per ${ME_FIRST}` } : r)),
 }
 
 export const yearEndLunchFlow: AgentFlow = {
@@ -75,7 +76,7 @@ export const yearEndLunchFlow: AgentFlow = {
       channel: 'Teams',
       to: 'Sarah',
       subject: 'Re: Year-end lunch headcount',
-      body: `Hi Sarah! We'll have 9 from our team for the year-end lunch on ${dayMonth(EVENT.lunch)} (2 halal, 1 vegetarian). Hannah is on leave that week. Name list attached.\n\nThanks!\nAlvin`,
+      body: `Hi Sarah! We'll have 9 from our team for the year-end lunch on ${dayMonth(EVENT.lunch)} (2 halal, 1 vegetarian). Hannah is on leave that week. Name list attached.\n\nThanks!\n${ME_FIRST}`,
       attachment: 'Year_end_lunch_headcount.xlsx',
     },
   },
@@ -84,7 +85,7 @@ export const yearEndLunchFlow: AgentFlow = {
     channel: 'Teams',
     to: 'Sarah',
     subject: 'Re: Year-end lunch headcount',
-    body: `Hi Sarah! 7 from our team confirmed for the year-end lunch on ${dayMonth(EVENT.lunch)} (2 halal, 1 vegetarian). Ryan and Mei Ling haven't confirmed yet, so I'll update you by ${byWhen(DUE.T045)}. Name list attached.\n\nThanks!\nAlvin`,
+    body: `Hi Sarah! 7 from our team confirmed for the year-end lunch on ${dayMonth(EVENT.lunch)} (2 halal, 1 vegetarian). Ryan and Mei Ling haven't confirmed yet, so I'll update you by ${byWhen(DUE.T045)}. Name list attached.\n\nThanks!\n${ME_FIRST}`,
     attachment: 'Year_end_lunch_headcount.xlsx',
   },
 }

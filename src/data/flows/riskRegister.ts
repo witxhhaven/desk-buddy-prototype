@@ -1,9 +1,10 @@
+import { ME_FIRST } from '../../lib/userName'
 import type { AgentFlow, Artifact } from '../../types'
 import { dayMonth, DUE, EVENT, formatDay } from '../dates'
 
 /** T033: Daniel's action from the steering meeting. Desk lists the top risks for the January launch (no total row). */
 const rows = [
-  { label: 'Residents get logged out mid-application', value: 16, note: `New · Alvin · fix ships ${dayMonth(EVENT.fix311)}`, flagged: true },
+  { label: 'Residents get logged out mid-application', value: 16, note: `New · ${ME_FIRST} · fix ships ${dayMonth(EVENT.fix311)}`, flagged: true },
   { label: 'App slows down when the grant opens', value: 15, note: `Engineering · load test by ${dayMonth(EVENT.loadTest)}` },
   { label: 'Payments fail during the gateway switch', value: 12, note: 'Payments squad · run old and new side by side for 2 weeks' },
   { label: 'Vendor developers leave mid-project', value: 9, note: 'Vendor manager · handover notes every sprint' },
@@ -24,7 +25,7 @@ const revised: Artifact = {
 }
 
 const body = (extra: string) =>
-  `Hi Daniel,\n\nAttached are the top 5 risks for the January grant launch, with how serious each is and what we're doing about it. I've added the login issue from the 3.1 release${extra}.\n\nThe other one to watch is the app slowing down when the grant opens. We're load testing by ${dayMonth(EVENT.loadTest)}.\n\nThanks,\nAlvin`
+  `Hi Daniel,\n\nAttached are the top 5 risks for the January grant launch, with how serious each is and what we're doing about it. I've added the login issue from the 3.1 release${extra}.\n\nThe other one to watch is the app slowing down when the grant opens. We're load testing by ${dayMonth(EVENT.loadTest)}.\n\nThanks,\n${ME_FIRST}`
 
 export const riskRegisterFlow: AgentFlow = {
   suggestion: 'listing the launch risks and drafting your note to Daniel',

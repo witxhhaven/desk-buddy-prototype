@@ -1,3 +1,4 @@
+import { ME_FIRST } from '../../lib/userName'
 import type { AgentFlow, Artifact } from '../../types'
 import { dayMonth, DUE, EVENT, FILE, FY, formatDay, YEAR } from '../dates'
 
@@ -62,7 +63,7 @@ export const marketingBudgetFlow: AgentFlow = {
     to: 'Jason',
     subject: `Re: Marketing budget utilisation ${FY}`,
     body:
-      `Hi Jason,\n\nAttached is the report on the SupportGo marketing budget utilisation for ${FY}, using Finance's actual spend as of ${dayMonth(EVENT.financeAsOf)}.\n\n• We have spent $253k of the $300k budget (84%).\n• Video production is fully used, and digital ads are at 93%.\n• Translation (45%) and print (60%) are under-used, as the 4-language rollout moved to ${YEAR + 1}.\n\nHappy to walk you through it.\n\nThanks,\nAlvin`,
+      `Hi Jason,\n\nAttached is the report on the SupportGo marketing budget utilisation for ${FY}, using Finance's actual spend as of ${dayMonth(EVENT.financeAsOf)}.\n\n• We have spent $253k of the $300k budget (84%).\n• Video production is fully used, and digital ads are at 93%.\n• Translation (45%) and print (60%) are under-used, as the 4-language rollout moved to ${YEAR + 1}.\n\nHappy to walk you through it.\n\nThanks,\n${ME_FIRST}`,
     attachment: FILE.marketingReport,
   },
 }

@@ -177,6 +177,15 @@ export function deadlineHint(iso: string): string {
   return `${-diff} day${diff === -1 ? '' : 's'} overdue`
 }
 
+/** List label: "1 day overdue", "Due today", "Tomorrow", "In 5 days". */
+export function deadlineRelative(iso: string): string {
+  const diff = dayDiff(parseIso(iso).getTime())
+  if (diff === 0) return 'Due today'
+  if (diff === 1) return 'Tomorrow'
+  if (diff > 1) return `In ${diff} days`
+  return `${-diff} day${diff === -1 ? '' : 's'} overdue`
+}
+
 export function deadlineValue(iso: string | null): number {
   return iso ? parseIso(iso).getTime() : Number.POSITIVE_INFINITY
 }

@@ -8,21 +8,20 @@ import { SourceRow } from './SourceRow'
 export function ConnectSourcesStep({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const sources = useApp((s) => s.sources)
   const connectSource = useApp((s) => s.connectSource)
-  const anyConnected = sources.some((s) => s.status === 'connected')
 
-  useArrowKeys({ onLeft: onBack, onRight: anyConnected ? onNext : undefined })
+  useArrowKeys({ onLeft: onBack, onRight: onNext })
   return (
     <OnboardingCard
       step={1}
       totalSteps={4}
       title="Where do your tasks come from?"
-      description="Connect at least one for Desk to collate your tasks from. You can add more later."
+      description="Connect the apps you work in so Desk can collate your tasks. You can add or change these later."
       footer={
         <>
           <Button variant="ghost" size="md" onClick={onBack}>
             Back
           </Button>
-          <Button variant="primary" size="md" onClick={onNext} disabled={!anyConnected} title={anyConnected ? undefined : 'Connect at least one source'}>
+          <Button variant="primary" size="md" onClick={onNext}>
             Continue
           </Button>
         </>

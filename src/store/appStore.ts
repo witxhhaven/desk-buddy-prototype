@@ -1,3 +1,4 @@
+import { ME_FULL } from '../lib/userName'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { immer } from 'zustand/middleware/immer'
@@ -20,7 +21,7 @@ export const TIMING = {
   drafting: 3000,
   fetch: 9000,
   scan: 3000,
-  connect: 1200,
+  connect: 600,
 }
 
 export type OnboardingStep = 'welcome' | 'sources' | 'schedule' | 'instructions' | 'fetching' | 'done'
@@ -262,8 +263,9 @@ function nextTaskId(tasks: Task[]): string {
 }
 
 /** Bump SEED_VERSION when the mock tasks change, so saved demos pick up the new data. */
-const SEED_VERSION = 16
-const seedStamp = () => `${isoDay(0)}#${SEED_VERSION}`
+const SEED_VERSION = 17
+// The user's name is in the stamp, so renaming in Prototype controls reseeds tasks that quote it.
+const seedStamp = () => `${isoDay(0)}#${SEED_VERSION}#${ME_FULL}`
 
 function freshState() {
   return {
@@ -328,6 +330,9 @@ export const useApp = create<AppState>()(
             s.instructionsEditedAt = now()
           }
           s.onboarding = { step: 'fetching', fetchStartedAt: now() }
+          // Nothing connected during setup: the demo still scans the usual Outlook and Teams.
+          if (!s.sources.some((x) => x.status === 'connected'))
+            for (const x of s.sources) if (x.id === 'outlook' || x.id === 'teams') x.status = 'connected'
         }),
 
       toggleFetchPause: () =>
@@ -359,6 +364,9 @@ export const useApp = create<AppState>()(
       skipOnboarding: () =>
         set((s) => {
           s.onboarding = { step: 'done', fetchStartedAt: 0 }
+          // Skipping straight to the list: show the usual Outlook and Teams as connected.
+          if (!s.sources.some((x) => x.status === 'connected'))
+            for (const x of s.sources) if (x.id === 'outlook' || x.id === 'teams') x.status = 'connected'
           if (!s.instructions) s.instructions = DEFAULT_INSTRUCTIONS
         }),
 
@@ -790,6 +798,7 @@ export const useApp = create<AppState>()(
       restartOnboarding: () =>
         set((s) => {
           s.onboarding = { step: 'welcome', fetchStartedAt: 0 }
+          s.sources = INITIAL_SOURCES.map((x) => ({ ...x }))
         }),
     })),
     {

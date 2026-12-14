@@ -1,9 +1,10 @@
+import { ME_FIRST, ME_FULL } from '../../lib/userName'
 import type { AgentFlow, Artifact } from '../../types'
 import { dayMonth, DUE, EVENT, formatDay, weekdayLong } from '../dates'
 
 /** T039: Sarah needs a short deck on SupportGo for the townhall. Desk drafts the slides. */
 const slides = [
-  { title: 'SupportGo: our year in review', bullets: [`Product update for the ${weekdayLong(EVENT.townhall)} townhall`, 'Alvin Leu, Product Manager'] },
+  { title: 'SupportGo: our year in review', bullets: [`Product update for the ${weekdayLong(EVENT.townhall)} townhall`, `${ME_FULL}, Product Manager`] },
   {
     title: 'What we shipped',
     bullets: ['Online applications for 3 more grant schemes', 'Forms prefilled from existing government records', 'Live payment status, so residents stop calling to ask'],
@@ -36,7 +37,7 @@ const revised: Artifact = {
   slides: slides.map((s) => (s.flagged ? { title: s.title, bullets: s.bullets.map((b) => (b.startsWith('Satisfaction') ? 'Satisfaction 4.3 / 5 (Sep survey)' : b)) } : s)),
 }
 
-const body = `Hi Sarah,\n\nHere are the 5 SupportGo slides for ${weekdayLong(EVENT.townhall)}'s townhall: what we shipped, the impact for residents, what they told us and what's next.\n\nLet me know if you need them in the townhall template.\n\nThanks,\nAlvin`
+const body = `Hi Sarah,\n\nHere are the 5 SupportGo slides for ${weekdayLong(EVENT.townhall)}'s townhall: what we shipped, the impact for residents, what they told us and what's next.\n\nLet me know if you need them in the townhall template.\n\nThanks,\n${ME_FIRST}`
 
 export const townhallFlow: AgentFlow = {
   suggestion: 'a first draft of the townhall slides and your reply to Sarah',

@@ -1,3 +1,4 @@
+import { DEFAULT_NAME, saveName, storedName } from '../../lib/userName'
 import { FlaskConical, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
@@ -41,6 +42,32 @@ function Btn({ children, onClick, active, danger }: { children: ReactNode; onCli
     >
       {children}
     </button>
+  )
+}
+
+/** Name shown in task quotes and drafts. Saved on Enter or blur; the page reloads so the tasks are rebuilt with it. */
+function NameField() {
+  const [value, setValue] = useState(() => storedName() || DEFAULT_NAME)
+  const save = () => {
+    const next = value.trim()
+    if (next === (storedName().trim() || DEFAULT_NAME)) return
+    saveName(next)
+    if (!next) setValue(DEFAULT_NAME)
+    window.location.reload()
+  }
+  return (
+    <>
+      <input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={save}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        placeholder={DEFAULT_NAME}
+        aria-label="Your name"
+        className="h-8 w-full rounded-md bg-white/10 px-2.5 text-xs text-white placeholder:text-white/40 focus:bg-white/15 focus:outline-none"
+      />
+      <p className="mt-1.5 text-[11px] text-white/50">Used in task messages and drafts. Changing it resets the task list.</p>
+    </>
   )
 }
 
@@ -122,6 +149,10 @@ export function DemoPanel() {
             </div>
           </Group>
           )}
+
+          <Group title="Your name">
+            <NameField />
+          </Group>
 
           <Group title="Simulation speed">
             <div className="flex gap-1.5">
