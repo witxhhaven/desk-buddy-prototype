@@ -9,7 +9,7 @@ import { Spinner } from '../ui/Spinner'
 
 /**
  * Multi-state agent button used in rows and the detail header:
- * "✦ Ask Desk Buddy" → "Buddy is on it…" → "✦ Ready to review" → disabled after completion.
+ * "✦ Draft with Desk" → "Desk is on it…" → "✦ Ready to review" → disabled after completion.
  * Assigning runs in the background: you stay where you are and get a toast with an
  * "Open chat" link; review states open the chat when clicked.
  */
@@ -38,14 +38,14 @@ export function AgentButton({
   if (completed) {
     return (
       <Button size={size} className={className} variant="agent" disabled icon={<Sparkles className="size-3.5" />}>
-        Ask Desk Buddy
+        Draft with Desk
       </Button>
     )
   }
   if (ui.kind === 'busy') {
     return (
       <Button size={size} className={className} variant="agent-busy" onClick={stop(openChat)} icon={<Spinner className="size-3" />} title="Open the chat to follow along">
-        Buddy is on it …
+        Desk is on it…
       </Button>
     )
   }
@@ -58,7 +58,7 @@ export function AgentButton({
   }
   return (
     <Button size={size} className={className} variant="agent" onClick={stop(go)} icon={<Sparkles className="size-3.5" />}>
-      Ask Desk Buddy
+      Draft with Desk
     </Button>
   )
 }

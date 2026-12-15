@@ -11,7 +11,7 @@ export const SORT_LABEL: Record<SortKey, string> = {
   newest: 'Newest',
 }
 
-export const STATUS_OPTIONS = ['Not started', 'Desk Buddy working', 'Needs your review'] as const
+export const STATUS_OPTIONS = ['Not started', 'Desk working', 'Needs your review'] as const
 export const DEADLINE_OPTIONS = ['Overdue', 'Due today', 'This week', 'No date'] as const
 
 export interface Filters {

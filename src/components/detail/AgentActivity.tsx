@@ -4,7 +4,7 @@ import { getFlow, getReply } from '../../data/flows'
 import { agentUi } from '../../lib/agentStatus'
 import { useApp } from '../../store/appStore'
 import type { Task } from '../../types'
-import { ArtifactIcon, Summary } from '../chat/ArtifactPreview'
+import { Summary } from '../chat/ArtifactPreview'
 import { DraftReplyCard } from '../chat/DraftReplyCard'
 import { TaskFileChip } from '../files/TaskFileChip'
 import { Button } from '../ui/Button'
@@ -65,7 +65,6 @@ export function AgentActivityBody({ task }: { task: Task }) {
           </Chip>
           <div className="rounded-xl border border-line p-4">
             <div className="mb-2 flex items-center gap-2 text-[13px]">
-              <ArtifactIcon artifact={flow.artifact} />
               <TaskFileChip task={task} name={flow.artifact.fileName} prefer="desk" className="text-[13px] font-medium" />
             </div>
             <Summary summary={flow.artifactSummary} />
@@ -119,7 +118,7 @@ export function AgentActivityBody({ task }: { task: Task }) {
   }
 }
 
-/** Dismissible "Desk Buddy can help with …" banner on agent-found tasks (UT-06). */
+/** Dismissible "Desk can help with …" banner on agent-found tasks (UT-06). */
 export function SuggestionBanner({ task }: { task: Task }) {
   const ask = useApp((s) => s.askDeskBuddy)
   const dismiss = useApp((s) => s.dismissSuggestion)
@@ -127,13 +126,13 @@ export function SuggestionBanner({ task }: { task: Task }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3">
       <Sparkles className="size-4 shrink-0 text-brand-600" />
-      <p className="flex-1 text-[13px] text-brand-800">Desk Buddy can help with {flow.suggestion}</p>
+      <p className="flex-1 text-[13px] text-brand-800">Desk can help with {flow.suggestion}</p>
       <button
         type="button"
         className="text-[13px] font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800"
         onClick={() => ask(task.id)}
       >
-        Ask Desk Buddy
+        Draft with Desk
       </button>
       <button type="button" aria-label="Dismiss suggestion" onClick={() => dismiss(task.id)} className="rounded p-0.5 text-brand-600 hover:bg-brand-100">
         <X className="size-4" />

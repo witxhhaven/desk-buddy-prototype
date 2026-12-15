@@ -5,8 +5,8 @@ export type ButtonVariant =
   | 'primary' // filled brand
   | 'secondary' // white with border
   | 'ghost' // text only
-  | 'agent' // "✦ Ask Desk Buddy" outline brand
-  | 'agent-busy' // "Buddy is on it…"
+  | 'agent' // "✦ Draft with Desk" outline brand
+  | 'agent-busy' // "Desk is on it…"
   | 'review' // amber "Ready to review"
   | 'success' // green "Completed"
   | 'link'

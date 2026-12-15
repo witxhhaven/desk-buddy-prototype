@@ -103,8 +103,8 @@ export function TasksPage() {
       idle.forEach((id) => askDeskBuddy(id, false))
       toast({
         text: idle.length
-          ? `Desk Buddy is working on ${idle.length} task${idle.length > 1 ? 's' : ''} · we'll let you know when they need you`
-          : 'Desk Buddy is already on these',
+          ? `Desk is working on ${idle.length} task${idle.length > 1 ? 's' : ''} · we'll let you know when they need you`
+          : 'Desk is already on these',
         tone: 'success',
       })
       selection.clear()

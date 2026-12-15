@@ -25,7 +25,7 @@ export function AddTaskModal({ onClose, onCreated }: { onClose: () => void; onCr
   return (
     <Modal
       title="Add task"
-      subtitle="Add something Desk didn't pick up. You can still ask Desk Buddy to help with it."
+      subtitle="Add something Desk didn't pick up. You can still ask Desk to help with it."
       onClose={onClose}
       width="max-w-[560px]"
       footer={

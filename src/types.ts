@@ -1,6 +1,6 @@
-// Core domain types for the Desk Buddy prototype.
+// Core domain types for the Desk prototype.
 
-export type SourceId = 'outlook' | 'teams' | 'google' | 'slack' | 'calendar' | 'meeting-notes' | 'manual'
+export type SourceId = 'outlook' | 'teams' | 'slack' | 'calendar' | 'meeting-notes' | 'manual'
 
 export type ConnectionStatus = 'connected' | 'disconnected' | 'expired' | 'connecting'
 
@@ -23,7 +23,7 @@ export interface Person {
 
 export type TaskStatus = 'todo' | 'completed'
 
-/** Where Desk Buddy is in its work on a task. */
+/** Where Desk is in its work on a task. */
 export type AgentState =
   | 'idle'
   | 'working' // running steps 1..n-1
@@ -176,7 +176,7 @@ export interface RichSummary {
 }
 
 export interface AgentFlow {
-  /** Shown in the activity suggestion banner: "Desk Buddy can help with …" */
+  /** Shown in the activity suggestion banner: "Desk can help with …" */
   suggestion: string
   prompt: string
   ack: string

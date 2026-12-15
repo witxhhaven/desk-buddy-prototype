@@ -40,7 +40,6 @@ interface SeedInput {
 const VERB: Record<SourceId, string> = {
   outlook: 'emailed you in',
   teams: 'messaged you in',
-  google: 'emailed you in',
   slack: 'posted in',
   calendar: 'invited you in',
   'meeting-notes': 'asked in',
@@ -50,7 +49,6 @@ const VERB: Record<SourceId, string> = {
 const NOUN: Record<SourceId, string> = {
   outlook: 'email',
   teams: 'Teams message',
-  google: 'email',
   slack: 'Slack thread',
   calendar: 'meeting invite',
   'meeting-notes': 'meeting notes',

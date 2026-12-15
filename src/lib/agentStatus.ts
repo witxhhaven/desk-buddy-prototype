@@ -43,10 +43,10 @@ export function agentUi(task: Task): AgentUi {
 }
 
 /** For the Status filter on the list. */
-export function statusBucket(task: Task): 'Not started' | 'Desk Buddy working' | 'Needs your review' | 'Completed' {
+export function statusBucket(task: Task): 'Not started' | 'Desk working' | 'Needs your review' | 'Completed' {
   if (task.status === 'completed') return 'Completed'
   const k = agentUi(task).kind
-  if (k === 'busy') return 'Desk Buddy working'
+  if (k === 'busy') return 'Desk working'
   if (k === 'review') return 'Needs your review'
   return 'Not started'
 }

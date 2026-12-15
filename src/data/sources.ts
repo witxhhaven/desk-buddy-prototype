@@ -2,27 +2,12 @@ import type { Source, SourceId } from '../types'
 
 export const INITIAL_SOURCES: Source[] = [
   {
+    // One M365 connection covers Outlook and Teams. Task chips still say "Outlook" or "Teams chat".
     id: 'outlook',
-    name: 'M365 Outlook',
-    shortName: 'Outlook',
+    name: 'M365',
+    shortName: 'M365',
     chipLabel: 'Outlook',
-    description: 'Emails and calendar meetings',
-    status: 'disconnected',
-  },
-  {
-    id: 'teams',
-    name: 'Microsoft Teams',
-    shortName: 'Teams chat',
-    chipLabel: 'Teams chat',
-    description: 'Chats and channels you are in',
-    status: 'disconnected',
-  },
-  {
-    id: 'google',
-    name: 'Google Workspace',
-    shortName: 'Google Workspace',
-    chipLabel: 'Gmail',
-    description: 'Gmail, Calendar and Chat',
+    description: 'Outlook emails, calendar meetings and Teams chats',
     status: 'disconnected',
   },
   {
@@ -38,7 +23,6 @@ export const INITIAL_SOURCES: Source[] = [
 export const SOURCE_LABEL: Record<SourceId, string> = {
   outlook: 'Outlook',
   teams: 'Teams chat',
-  google: 'Gmail',
   slack: 'Slack',
   calendar: 'Calendar',
   'meeting-notes': 'Meeting notes',

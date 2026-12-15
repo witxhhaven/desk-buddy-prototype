@@ -15,7 +15,7 @@ const SCRIPTED = [
 
 const STATES: { id: AgentState; label: string; ref: string }[] = [
   { id: 'idle', label: 'Not started', ref: 'UT-06' },
-  { id: 'working', label: 'Desk Buddy working', ref: 'UT-07 / BB-06' },
+  { id: 'working', label: 'Desk working', ref: 'UT-07 / BB-06' },
   { id: 'review_artifact', label: 'Review first cut', ref: 'BB-08 / BB-09' },
   { id: 'review_reply', label: 'Review reply', ref: 'BB-10 / BB-11' },
   { id: 'done', label: 'Completed', ref: 'BB-12' },

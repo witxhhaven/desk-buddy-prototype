@@ -31,7 +31,7 @@ function TaskTag({ task }: { task: Task }) {
           <div className="mt-0.5 text-sm font-semibold">{task.title}</div>
           <dl className="mt-3 grid grid-cols-[90px_1fr] gap-y-1 text-[13px]">
             <dt className="text-ink-500">Status</dt>
-            <dd>{completed ? 'Completed' : ui.kind === 'review' ? 'Needs your review' : ui.kind === 'busy' ? 'Desk Buddy working' : 'To do'}</dd>
+            <dd>{completed ? 'Completed' : ui.kind === 'review' ? 'Needs your review' : ui.kind === 'busy' ? 'Desk working' : 'To do'}</dd>
             <dt className="text-ink-500">Requested by</dt>
             <dd>{getPerson(task.requesterId).name}</dd>
             <dt className="text-ink-500">Deadline</dt>

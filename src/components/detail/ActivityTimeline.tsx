@@ -82,7 +82,7 @@ function ItemView({ item, task, last }: { item: ActivityItem; task: Task; last: 
       )
     case 'assigned':
       return (
-        <Row last={last} at={item.at} avatar={<Avatar initials={me.initials} />} actor="You" verb="assigned this to Desk Buddy">
+        <Row last={last} at={item.at} avatar={<Avatar initials={me.initials} />} actor="You" verb="assigned this to Desk">
           <Chips chips={item.chips} />
         </Row>
       )

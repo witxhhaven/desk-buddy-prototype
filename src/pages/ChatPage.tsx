@@ -5,7 +5,7 @@ import { ChatHeader } from '../components/chat/ChatHeader'
 import { AssistantText, MessageView, TypingIndicator } from '../components/chat/Messages'
 import { useApp } from '../store/appStore'
 
-/** Task chat opened by "Ask Desk Buddy" (BB-06, BB-09, BB-11). */
+/** Task chat opened by "Draft with Desk" (BB-06, BB-09, BB-11). */
 export function ChatPage() {
   const { chatId } = useParams()
   const chat = useApp((s) => s.chats.find((c) => c.id === chatId))

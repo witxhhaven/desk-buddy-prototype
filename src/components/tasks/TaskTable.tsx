@@ -48,7 +48,7 @@ export function BulkActionBar({
         {showAgentActions && (
           <>
             <Button size="sm" variant="agent" onClick={onAsk} icon={<Sparkles className="size-3.5" />}>
-              Ask Desk Buddy
+              Draft with Desk
             </Button>
             <IconButton label="Mark selected as done" tone="bordered" onClick={onDone}>
               <Check className="size-4" />

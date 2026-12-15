@@ -25,7 +25,7 @@ const DRAG_TYPE = 'text/x-desk-task'
 /** "Thu, 10 Dec" for column headers. */
 const colLabel = (iso: string) => formatDay(iso).replace(' ', ', ')
 
-/** Card used in the day board (B-30): select, star, ⋮ menu, title, source, Ask Desk Buddy, requester. */
+/** Card used in the day board (B-30): select, star, ⋮ menu, title, source, Draft with Desk, requester. */
 function DayCard({
   task,
   overdue,

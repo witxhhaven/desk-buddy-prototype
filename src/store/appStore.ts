@@ -153,7 +153,7 @@ function doAssign(s: Draft, task: Task): string {
   task.suggestionDismissed = true
   task.agent = { ...idleAgent(), state: 'working', step: 0, phaseStartedAt: t, chatId, assignedAt: t }
   task.activity.push(
-    { id: uid('a'), kind: 'assigned', at: t, chips: [{ label: 'Assign to · Me → Desk Buddy', tone: 'neutral' }] },
+    { id: uid('a'), kind: 'assigned', at: t, chips: [{ label: 'Assign to · Me → Desk', tone: 'neutral' }] },
     { id: uid('a'), kind: 'agent', at: t + 1 },
   )
   return chatId
@@ -330,9 +330,9 @@ export const useApp = create<AppState>()(
             s.instructionsEditedAt = now()
           }
           s.onboarding = { step: 'fetching', fetchStartedAt: now() }
-          // Nothing connected during setup: the demo still scans the usual Outlook and Teams.
+          // Nothing connected during setup: the demo still scans M365.
           if (!s.sources.some((x) => x.status === 'connected'))
-            for (const x of s.sources) if (x.id === 'outlook' || x.id === 'teams') x.status = 'connected'
+            for (const x of s.sources) if (x.id === 'outlook') x.status = 'connected'
         }),
 
       toggleFetchPause: () =>
@@ -364,9 +364,9 @@ export const useApp = create<AppState>()(
       skipOnboarding: () =>
         set((s) => {
           s.onboarding = { step: 'done', fetchStartedAt: 0 }
-          // Skipping straight to the list: show the usual Outlook and Teams as connected.
+          // Skipping straight to the list: show M365 as connected.
           if (!s.sources.some((x) => x.status === 'connected'))
-            for (const x of s.sources) if (x.id === 'outlook' || x.id === 'teams') x.status = 'connected'
+            for (const x of s.sources) if (x.id === 'outlook') x.status = 'connected'
           if (!s.instructions) s.instructions = DEFAULT_INSTRUCTIONS
         }),
 
@@ -546,7 +546,7 @@ export const useApp = create<AppState>()(
         })
         if (chatId && notify) {
           toast({
-            text: `Desk Buddy is working on ${id} · we'll let you know when it needs you`,
+            text: `Desk is working on ${id} · we'll let you know when it needs you`,
             action: { label: 'Open chat', onClick: () => navigateTo(`/chat/${chatId}`) },
           })
         }
@@ -718,7 +718,7 @@ export const useApp = create<AppState>()(
 
         if (readyFromFetch && !appPathname().startsWith('/onboarding')) {
           toast({
-            text: 'Desk Buddy finished fetching. Your tasks are ready.',
+            text: 'Desk finished fetching. Your tasks are ready.',
             tone: 'success',
             action: { label: 'View tasks', onClick: () => navigateTo('/tasks') },
           })

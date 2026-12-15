@@ -8,9 +8,8 @@ import { ProgressBar } from '../ui/Spinner'
 import { InfoCallout, OnboardingCard } from './OnboardingCard'
 
 const FOUND_PER_SOURCE: Record<Source['id'], number> = {
-  outlook: 3,
-  teams: 2,
-  google: 2,
+  outlook: 5,
+  teams: 0,
   slack: 2,
   calendar: 1,
   'meeting-notes': 1,
@@ -81,7 +80,7 @@ export function FetchingStep() {
   return (
     <OnboardingCard
       title="Fetching your tasks…"
-      description={`Desk Buddy is scanning the last 7 days of ${joinNames(sources.map((s) => s.shortName))} for asks and deadlines.`}
+      description={`Desk is scanning the last 7 days of ${joinNames(sources.map((s) => s.shortName))} for asks and deadlines.`}
     >
       {/* Prototype control: clicking the bar or the line under it pauses / resumes the scan. */}
       <button
@@ -98,7 +97,7 @@ export function FetchingStep() {
       </button>
       <InfoCallout icon={<Info className="size-4" />} className="mt-8 border-none">
         <strong className="font-semibold text-ink-900">You don't need to wait here.</strong> Feel free to leave this page.
-        Desk Buddy keeps fetching in the background and will let you know when your tasks are ready.
+        Desk keeps fetching in the background and will let you know when your tasks are ready.
       </InfoCallout>
     </OnboardingCard>
   )
