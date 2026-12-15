@@ -17,8 +17,8 @@ export function InstructionsStep({ onBack }: { onBack: () => void }) {
     <OnboardingCard
       step={3}
       totalSteps={4}
-      title="Tell Desk what to look out for"
-      description="Optional. Desk follows these instructions every time it scans. Leave this blank to use the defaults, and change them any time in Scan settings."
+      title="Tell Desk what to pick up and what to skip"
+      description="Desk follows these instructions every time it scans. Leave this blank to use the defaults, and change them any time in Scan settings. (optional)"
       footer={
         <>
           <Button variant="ghost" size="md" onClick={onBack}>

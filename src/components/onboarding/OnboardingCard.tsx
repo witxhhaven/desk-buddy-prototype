@@ -29,7 +29,7 @@ export function OnboardingCard({
 }: {
   step?: number
   totalSteps?: number
-  title: string
+  title: ReactNode
   description?: ReactNode
   children?: ReactNode
   footer?: ReactNode
